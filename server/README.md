@@ -475,8 +475,9 @@ chamada de rede. `HABBLAUD_GROK=0` desliga; sem pasta, não entra. `HABBLAUD_GRO
   `turn_completed`, `plan`). O pedido de permissão não é gravado, então `waiting` não aparece. `summary.json` traz
   título, modelo, branch e `session_kind` (`subagent` e `subagent_fork` viram subagente do principal aberto).
 - **Uso**: `usage.json` (`inputTokens` + cache de leitura + cache criado; `outputTokens`; `costUsdTicks` com 10^10
-  ticks por dólar, só se o custo não estiver parcial nem incompleto). `signals.json` traz contagens. Não há janela de
-  plano no disco, então a conta não ganha cartão de uso.
+  ticks por dólar, só se o custo não estiver parcial nem incompleto). `signals.json` traz contagens. O limite do plano
+  sai da última linha `billing: fetched credits config` de `logs/unified.jsonl` (`creditUsagePercent`, janela semanal
+  ou mensal, e o reset): o cartão mostra essa barra. Sem a linha, soma tokens e custo das sessões abertas.
 - **Fora**: a janela de agentes do editor (o chat fica no mesmo SQLite das credenciais), a CLI `cursor-agent` (banco
   opaco por conversa; `node:sqlite` não serve no Node mínimo do projeto) e os cloud agents (rodam em outra máquina).
   O Docker não monta `~/.grok`. `transcriptPathOf` é `undefined` (o terminal do Claude Code não lê esse JSONL). Sem

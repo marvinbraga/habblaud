@@ -1078,6 +1078,28 @@
   background: repeating-linear-gradient(90deg, rgba(163, 171, 189, 0.55) 0 4px, transparent 4px 5px);
 }
 
+/* Grok Build: tokens e custo das sessões abertas, no lugar das barras de janela de plano. */
+.ui-usage-card__stats {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 1px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.ui-usage-card__stats dt {
+  color: var(--ui-muted);
+}
+
+.ui-usage-card__stats dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
 .ui-meter {
   --lv: var(--ui-faint);
   grid-column: 1 / -1;

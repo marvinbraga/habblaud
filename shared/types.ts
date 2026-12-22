@@ -357,9 +357,11 @@ export interface AccountUsage {
    * - 'statusline': capturado ao vivo e gravado em ~/.habblaud/usage/<conta>.json pelo mod do Habblaud
    *   (mod/habblaud, recomendado) ou pelo scripts/statusline-tap.mjs (campo rate_limits do statusline);
    * - 'cache': `cachedUsageUtilization` gravado pelo próprio Claude Code (atualiza quando alguém roda /usage);
-   * - 'codex': `rate_limits` dos arquivos de sessão do Codex (só se renovam enquanto alguma sessão roda).
+   * - 'codex': `rate_limits` dos arquivos de sessão do Codex (só se renovam enquanto alguma sessão roda);
+   * - 'grok': a linha `billing: fetched credits config` em `logs/unified.jsonl` do Grok Build
+   *   (o mesmo número da aba Usage limit de /usage; atualiza enquanto o Grok está aberto).
    */
-  source: 'cache' | 'statusline' | 'codex';
+  source: 'cache' | 'statusline' | 'codex' | 'grok';
   /** Quem gravou o arquivo ao vivo ('statusline'): o mod do Habblaud no Claude Code ou o tap de statusline. */
   via?: 'mod' | 'tap';
   /**
@@ -367,7 +369,7 @@ export interface AccountUsage {
    * esgotados). Não é "0% usado": as janelas ficam ausentes.
    */
   noQuota?: boolean;
-  /** Codex: os medidores que o plano tem, na ordem dos rate_limits (primary, secondary). Ausente = use fiveHour/sevenDay. */
+  /** Codex e Grok: os medidores que o plano tem (no Codex, na ordem dos rate_limits). Ausente = use fiveHour/sevenDay. */
   windows?: UsageWindowInfo[];
   /** Quando os números foram obtidos na origem (epoch ms). */
   fetchedAt: number;

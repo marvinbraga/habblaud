@@ -782,7 +782,8 @@ room, with the **GROK** tag, what it is doing right now, and the session's token
 
 - Habblaud only reads files the CLI already writes under `~/.grok` (or `GROK_HOME`, or any `~/.grok*`): `active_sessions.json`
   (open sessions and their process), `sessions/<project>/<id>/summary.json` (title, model, branch, whether it is a
-  subagent), `updates.jsonl` (the turn, followed from the end), `usage.json` (tokens and cost) and `signals.json` (counts).
+  subagent), `updates.jsonl` (the turn, followed from the end), `usage.json` (tokens and cost), `signals.json` (counts)
+  and the last `billing: fetched credits config` line of `logs/unified.jsonl` (the plan limit, the same number as /usage).
   It never opens `config.toml`, auth files or keys, and it never writes in that folder. There is no network call.
 - A session stays in the office while its process is still running, and leaves a few seconds after the process exits.
   Status comes from the end of `updates.jsonl`: a tool, a message or a thought in progress is working; the end of the
@@ -795,9 +796,10 @@ room, with the **GROK** tag, what it is doing right now, and the session's token
   the same database as its credentials. `cursor-agent` stores an opaque database per conversation. Cloud agents run on
   another machine: a hook there does not reach the Habblaud on yours. Other tools can still send events to
   `POST /api/external/events`.
-- There is no message box and no plan-usage card (the CLI does not store the 5-hour and weekly windows). Tokens and
-  cost are on the agent. `HABBLAUD_GROK=0` turns the source off. `HABBLAUD_GROK_DIRS` lists folders instead of the
-  automatic detection.
+- There is no message box. The weekly bar appears when `logs/unified.jsonl` has the plan limit (the same number as
+  /usage). Without that reading, the card shows tokens and cost of the open sessions, or “no data yet”. A weekly-only
+  plan does not get a 5-hour bar. `HABBLAUD_GROK=0` turns the source off. `HABBLAUD_GROK_DIRS` lists folders instead of
+  the automatic detection.
 - Docker does not mount `~/.grok`. Run Habblaud in Node mode to see these sessions.
 
 ### Other tools (external agents)

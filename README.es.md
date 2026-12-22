@@ -810,7 +810,8 @@ proyecto, con el sello **GROK**, lo que está haciendo ahora y los tokens y el c
 
 - Habblaud solo lee los archivos que la CLI ya escribe en `~/.grok` (o `GROK_HOME`, o cualquier `~/.grok*`): `active_sessions.json`
   (sesiones abiertas y su proceso), `sessions/<proyecto>/<id>/summary.json` (título, modelo, rama, si es un subagente),
-  `updates.jsonl` (el turno, seguido por el final), `usage.json` (tokens y costo) y `signals.json` (conteos). Nunca abre
+  `updates.jsonl` (el turno, seguido por el final), `usage.json` (tokens y costo), `signals.json` (conteos) y la última
+  línea `billing: fetched credits config` de `logs/unified.jsonl` (el límite del plan, el mismo número de /usage). Nunca abre
   `config.toml`, archivos de auth o claves, y nunca escribe en esa carpeta. No hay llamada de red.
 - La sesión se queda en la oficina mientras su proceso sigue en marcha, y sale unos segundos después de que el proceso termina.
   El estado sale del final de `updates.jsonl`: una herramienta, un mensaje o un pensamiento en curso es trabajando; el fin del
@@ -823,8 +824,10 @@ proyecto, con el sello **GROK**, lo que está haciendo ahora y los tokens y el c
   la misma base de las credenciales. `cursor-agent` guarda una base opaca por conversación. Los cloud agents corren en otra
   máquina: un hook de allá no llega al Habblaud de la tuya. Las demás herramientas pueden seguir enviando eventos a
   `POST /api/external/events`.
-- No hay caja de mensajes ni tarjeta de ventana de plan (la CLI no guarda las ventanas de 5 horas y semanal). Los tokens y
-  el costo están en el agente. `HABBLAUD_GROK=0` desactiva la fuente. `HABBLAUD_GROK_DIRS` lista las carpetas en lugar de la detección.
+- No hay caja de mensajes. La barra de la semana aparece cuando `logs/unified.jsonl` trae el límite del plan (el mismo
+  número de /usage). Sin esa lectura, la tarjeta muestra tokens y costo de las sesiones abiertas, o “sin datos aún”.
+  Un plan solo semanal no gana barra de 5 horas. `HABBLAUD_GROK=0` desactiva la fuente. `HABBLAUD_GROK_DIRS` lista las
+  carpetas en lugar de la detección.
 - Docker no monta `~/.grok`. Ejecuta Habblaud en modo Node para ver estas sesiones.
 
 ### Otras herramientas (agentes externos)

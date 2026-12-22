@@ -69,6 +69,15 @@ const CODEX_HELP: string[] = [
   tr('Meu dia: o Codex conta tokens, mas não grava custo.'),
 ];
 
+/** O Grok Build no escritório (o "Como funciona" do cartão de uso abre aqui). */
+const GROK_HELP: string[] = [
+  tr('Cada projeto aberto no Grok Build vira uma sala: a mesma do Claude Code e do Codex naquela pasta.'),
+  tr('Os agentes do Grok Build levam o selo GROK na etiqueta e nos detalhes.'),
+  tr('O cartão do topo mostra a barra do plano, o mesmo número do /usage, quando o Grok grava essa leitura no registro local. Sem ela, mostra tokens e custo das sessões abertas, ou “sem dados ainda”. O custo só entra quando a sessão marca o custo como completo.'),
+  tr('Sem a barra do plano e sem sessão aberta, o cartão diz “sem dados ainda”. Não há o que instalar.'),
+  tr('O Habblaud não abre config.toml nem arquivo de auth, e não chama a rede para ler esse uso.'),
+];
+
 /** O fim da espera (o servidor marca com uma atividade ✅ ou ❌). */
 const SHELL_END_HELP: [string, string][] = [
   ['🎉', tr('Terminou bem: levanta, comemora com confete e uma estrela.')],
@@ -164,6 +173,7 @@ export class HelpDialog {
         ),
         this.usageSection(),
         this.codexSection(),
+        this.grokSection(),
       ),
     );
     // Clique no fundo (fora do conteúdo) fecha.
@@ -273,6 +283,18 @@ export class HelpDialog {
       h('ul', { class: 'ui-help__list' }, ...CODEX_HELP.map((text) => h('li', {}, ...richText(text)))),
     );
     this.sections.set('codex', el);
+    return el;
+  }
+
+  /** O Grok Build no escritório (o "Como funciona" do cartão de uso abre aqui). */
+  private grokSection(): HTMLElement {
+    const el = h(
+      'section',
+      { class: 'ui-help__usage', attrs: { 'aria-labelledby': 'ui-help-grok' } },
+      h('h3', { text: 'Grok Build', tabIndex: -1, attrs: { id: 'ui-help-grok' } }),
+      h('ul', { class: 'ui-help__list' }, ...GROK_HELP.map((text) => h('li', {}, ...richText(text)))),
+    );
+    this.sections.set('grok', el);
     return el;
   }
 

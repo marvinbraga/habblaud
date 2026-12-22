@@ -794,7 +794,8 @@ do projeto, com o selo **GROK**, o que está fazendo agora e os tokens e o custo
 
 - O Habblaud só lê os arquivos que a CLI já grava em `~/.grok` (ou `GROK_HOME`, ou qualquer `~/.grok*`): `active_sessions.json`
   (sessões abertas e o processo delas), `sessions/<projeto>/<id>/summary.json` (título, modelo, branch, se é subagente),
-  `updates.jsonl` (o turno, acompanhado pelo fim), `usage.json` (tokens e custo) e `signals.json` (contagens). Nunca abre
+  `updates.jsonl` (o turno, acompanhado pelo fim), `usage.json` (tokens e custo), `signals.json` (contagens) e a última
+  linha `billing: fetched credits config` de `logs/unified.jsonl` (o limite do plano, o mesmo número do /usage). Nunca abre
   `config.toml`, arquivo de auth ou chave, e nunca escreve nessa pasta. Não há chamada de rede.
 - A sessão fica no escritório enquanto o processo dela ainda existe, e sai alguns segundos depois que o processo encerra.
   O status sai do fim de `updates.jsonl`: ferramenta, mensagem ou pensamento em andamento é trabalhando; o fim do turno é
@@ -807,8 +808,10 @@ do projeto, com o selo **GROK**, o que está fazendo agora e os tokens e o custo
   mesmo banco das credenciais. O `cursor-agent` guarda um banco opaco por conversa. Cloud agents rodam em outra máquina:
   um hook de lá não alcança o Habblaud da sua. As outras ferramentas continuam podendo mandar eventos para
   `POST /api/external/events`.
-- Não há caixa de mensagem nem cartão de janela de plano (a CLI não grava as janelas de 5 horas e semanal). Tokens e
-  custo ficam no agente. `HABBLAUD_GROK=0` desliga a fonte. `HABBLAUD_GROK_DIRS` lista as pastas no lugar da detecção.
+- Não há caixa de mensagem. A barra da semana aparece quando `logs/unified.jsonl` traz o limite do plano (o mesmo
+  número do /usage). Sem essa leitura, o cartão mostra tokens e custo das sessões abertas, ou “sem dados ainda”.
+  Plano só semanal não ganha barra de 5 horas. `HABBLAUD_GROK=0` desliga a fonte. `HABBLAUD_GROK_DIRS` lista as pastas
+  no lugar da detecção.
 - O Docker não monta `~/.grok`. Rode o Habblaud no modo Node para ver essas sessões.
 
 ### Outras ferramentas (agentes externos)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AccountInfo } from '../../../shared/types';
-import { cardState, codexUsageNote, showsUsageAge, sourceLabel, usageCardAccounts, usageMessage, usageMeters, usageSubtitle, windowLabel } from './usage';
+import { cardState, codexUsageNote, grokSessionTotals, grokUsageNote, showsUsageAge, sourceLabel, usageCardAccounts, usageMessage, usageMeters, usageSubtitle, windowLabel } from './usage';
 
 const MIN = 60_000;
 type Acc = Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider' | 'email' | 'plan' | 'configDir'>;
@@ -52,14 +52,46 @@ describe('cartão de uso de uma conta do Codex', () => {
 });
 
 describe('painel de uso', () => {
-  it('a conta do OpenCode não ganha cartão (nem o "Como ativar" do mod)', () => {
+  it('a conta do OpenCode não ganha cartão (nem o "Como ativar" do mod); a do Grok Build ganha', () => {
     const accounts = [
       { id: '.claude', provider: 'claude' as const },
       { id: 'opencode', provider: 'opencode' as const },
       { id: '.grok', provider: 'grok' as const },
       { id: '.codex', provider: 'codex' as const },
     ];
-    expect(usageCardAccounts(accounts).map((a) => a.id)).toEqual(['.claude', '.codex']);
+    expect(usageCardAccounts(accounts).map((a) => a.id)).toEqual(['.claude', '.grok', '.codex']);
+  });
+});
+
+describe('cartão de uso de uma conta do Grok Build', () => {
+  const grok = { provider: 'grok' as const, usageStatus: 'disabled' as const, configDir: '~/.grok' };
+  const stats = { toolCalls: 0, subagents: 0 };
+
+  it('sem sessão: "sem dados ainda", subtítulo da ferramenta, nada para somar', () => {
+    expect(usageMessage(grok)).toEqual(['sem dados ainda', 'sem dados']);
+    expect(usageSubtitle(grok)).toBe('Grok Build');
+    expect(grokUsageNote(false)).toBe(
+      'Não precisa instalar nada. A barra da semana aparece quando o Grok grava o limite do plano; tokens e custo, com a próxima sessão.',
+    );
+    expect(grokSessionTotals([], '.grok')).toBeNull();
+  });
+
+  it('soma tokens das sessões abertas da conta; custo só quando o arquivo fechou a conta', () => {
+    const agents = [
+      { account: '.grok', provider: 'grok' as const, stats: { ...stats, tokensIn: 1000, tokensOut: 200, costUSD: 0.5 } },
+      { account: '.grok', provider: 'grok' as const, stats: { ...stats, tokensIn: 500, tokensOut: 50 } },
+      { account: '.grok', provider: 'grok' as const, stats: { ...stats, tokensIn: 10, tokensOut: 1, costUSD: 0 } },
+      { account: '.claude', provider: 'claude' as const, stats: { ...stats, tokensIn: 9, tokensOut: 9, costUSD: 9 } },
+    ];
+    expect(grokSessionTotals(agents, '.grok')).toEqual({ tokensIn: 1510, tokensOut: 251, costUSD: 0.5, sessions: 3, hasCost: true });
+    expect(grokUsageNote(true)).toBe(
+      'Tokens e custo das sessões abertas agora. A barra da semana aparece quando o Grok grava o limite do plano no registro local.',
+    );
+    expect(grokUsageNote(true, true)).toBe('Limite do plano, o mesmo número do /usage no Grok Build. Atualiza enquanto o Grok está aberto.');
+    const week = { windowMinutes: 10080, usedPercent: 42, resetsAt: 1_800_000_000_000 };
+    const meters = usageMeters({ usage: { source: 'grok', fetchedAt: 1_700_000_000_000, windows: [week] } }, 1_700_000_060_000);
+    expect(meters.map((m) => m.long)).toEqual(['Semana']);
+    expect(meters[0]?.view?.pct).toBe(42);
   });
 });
 

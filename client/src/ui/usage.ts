@@ -9,10 +9,13 @@
 // instalar para o uso: "Como funciona" abre a ajuda na seção do Codex. Sem Opus/Sonnet nem e-mail (só o plano).
 // Os medidores são só as janelas que o plano tem (`windows`, na ordem do rate_limits, rótulo pela duração): no plano
 // só semanal, nada de "5h —". Sem `windows` (Claude Code), 5 h e semana.
-import type { AccountInfo } from '../../../shared/types';
+// Conta do Grok Build: a barra é a janela do plano gravada em logs/unified.jsonl (a mesma da aba Usage limit
+// de /usage). No plano só semanal, uma barra "Semana". Sem essa leitura, tokens e custo das sessões abertas
+// (`usage.json`); sem sessão, "sem dados ainda" e "Como funciona". Não há o que instalar.
+import type { AccountInfo, AgentInfo } from '../../../shared/types';
 import type { UiContext } from './context';
 import { h, KeyedList, setAttr, setHidden, setStyleVar, setText, setTitle, setVariant } from './dom';
-import { compactDuration, FIVE_HOURS_MS, formatDuration, relativeTime, usageLevel, usageWindowView, WEEK_MS, type UsageWindowView } from './format';
+import { compactDuration, FIVE_HOURS_MS, formatDuration, formatTokens, formatUSD, relativeTime, usageLevel, usageWindowView, WEEK_MS, type UsageWindowView } from './format';
 import { ICONS } from './icons';
 import { isCodex } from './provider';
 import { usageRowFits } from './usage-row';
@@ -23,6 +26,7 @@ export const SOURCE_LABEL: Record<NonNullable<AccountInfo['usage']>['source'], s
   cache: tr('cache do /usage do Claude Code'),
   statusline: tr('ao vivo (statusline do Claude Code)'),
   codex: tr('arquivos do Codex'),
+  grok: tr('registro do Grok Build'),
 };
 
 /** Origem para mostrar: o arquivo ao vivo pode ter sido gravado pelo mod do Habblaud ou pelo tap. */
@@ -77,6 +81,11 @@ interface CardRefs {
   msg: HTMLElement;
   msgLong: HTMLElement;
   msgShort: HTMLElement;
+  /** Tokens e custo do Grok Build (escondido no Claude Code e no Codex). */
+  stats: HTMLElement;
+  statIn: HTMLElement;
+  statOut: HTMLElement;
+  statCost: HTMLElement;
   how: HTMLButtonElement;
   howLong: HTMLElement;
   howShort: HTMLElement;
@@ -238,13 +247,18 @@ export function cardState(a: Pick<AccountInfo, 'usage' | 'usageStatus'>): CardSt
 export function showsUsageAge(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider'>): boolean {
   if (!a.usage) return false;
   const state = cardState(a);
-  return state === 'stale' || (isCodex(a) && state !== 'empty');
+  return state === 'stale' || ((isCodex(a) || isGrok(a)) && state !== 'empty');
 }
 
-/** Linha embaixo do nome: e-mail; no Codex (sem e-mail), o plano; nas outras, a pasta. */
+function isGrok(a: { provider?: string } | null | undefined): boolean {
+  return a?.provider === 'grok';
+}
+
+/** Linha embaixo do nome: e-mail; no Codex (sem e-mail), o plano; no Grok Build, o nome da ferramenta; nas outras, a pasta. */
 export function usageSubtitle(a: Pick<AccountInfo, 'email' | 'plan' | 'configDir' | 'provider'>): string {
   if (a.email) return a.email;
   if (isCodex(a)) return a.plan ? tr('plano {0}', [a.plan]) : 'Codex';
+  if (isGrok(a)) return 'Grok Build';
   return a.configDir;
 }
 
@@ -252,8 +266,47 @@ export function usageSubtitle(a: Pick<AccountInfo, 'email' | 'plan' | 'configDir
 export function usageMessage(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider'>): [string, string] {
   const state = cardState(a);
   if (state === 'noquota') return [tr('sem cota'), tr('sem cota')];
-  if (isCodex(a)) return [tr('sem dados ainda'), tr('sem dados')];
+  if (isCodex(a) || isGrok(a)) return [tr('sem dados ainda'), tr('sem dados')];
   return [tr('sem dados de uso'), tr('sem dados')];
+}
+
+/** Tokens e custo das sessões do Grok Build que estão no escritório agora. `null` sem nenhuma sessão dessa conta. */
+export interface GrokSessionTotals {
+  tokensIn: number;
+  tokensOut: number;
+  /** Soma só das sessões cujo arquivo marcou o custo como completo. */
+  costUSD: number;
+  sessions: number;
+  hasCost: boolean;
+}
+
+export function grokSessionTotals(
+  agents: readonly Pick<AgentInfo, 'account' | 'provider' | 'stats'>[],
+  accountId: string,
+): GrokSessionTotals | null {
+  const mine = agents.filter((agent) => agent.account === accountId && agent.provider === 'grok');
+  if (mine.length === 0) return null;
+  let tokensIn = 0;
+  let tokensOut = 0;
+  let costUSD = 0;
+  let hasCost = false;
+  for (const agent of mine) {
+    tokensIn += agent.stats.tokensIn;
+    tokensOut += agent.stats.tokensOut;
+    const cost = agent.stats.costUSD;
+    if (cost !== undefined && cost > 0) {
+      costUSD += cost;
+      hasCost = true;
+    }
+  }
+  return { tokensIn, tokensOut, costUSD, sessions: mine.length, hasCost };
+}
+
+/** Explicação do cartão de uma conta do Grok Build (dica). `open` = há sessão no escritório. */
+export function grokUsageNote(open: boolean, plan = false): string {
+  if (plan) return tr('Limite do plano, o mesmo número do /usage no Grok Build. Atualiza enquanto o Grok está aberto.');
+  if (!open) return tr('Não precisa instalar nada. A barra da semana aparece quando o Grok grava o limite do plano; tokens e custo, com a próxima sessão.');
+  return tr('Tokens e custo das sessões abertas agora. A barra da semana aparece quando o Grok grava o limite do plano no registro local.');
 }
 
 /** Explicação do cartão de uma conta do Codex (dica); '' nas outras. */
@@ -268,9 +321,9 @@ export function codexUsageNote(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'p
   return tr('O Codex só grava o uso enquanto alguma sessão roda: estes números são da última leitura ({0}).', [age]);
 }
 
-/** Contas com cartão de uso. OpenCode e Grok Build ficam de fora: o cartão é o das janelas de plano do Claude Code e do Codex (o Grok Build mostra tokens e custo no próprio agente). */
+/** Contas com cartão de uso. OpenCode fica de fora. Grok Build entra com a janela do plano, ou tokens e custo se ela ainda não foi gravada. */
 export function usageCardAccounts<T extends Pick<AccountInfo, 'provider'>>(accounts: readonly T[]): T[] {
-  return accounts.filter((a) => a.provider !== 'opencode' && a.provider !== 'grok');
+  return accounts.filter((a) => a.provider !== 'opencode');
 }
 
 export class UsageCards {
@@ -350,6 +403,19 @@ export class UsageCards {
     const five = createMeter('5h', '5h', tr('Sessão de 5 horas'));
     const week = createMeter(tr('Semana'), tr('Sem.'), tr('Limite semanal'));
     const meters = h('div', { class: 'ui-usage-card__meters' }, five.el, week.el);
+    const statIn = h('dd');
+    const statOut = h('dd');
+    const statCost = h('dd');
+    const stats = h(
+      'dl',
+      { class: 'ui-usage-card__stats', hidden: true },
+      h('dt', { text: tr('Entrada') }),
+      statIn,
+      h('dt', { text: tr('Saída') }),
+      statOut,
+      h('dt', { text: tr('Custo') }),
+      statCost,
+    );
     const msgLong = h('span', { class: 'ui-usage-card__msg-long', text: tr('sem dados de uso') });
     const msgShort = h('span', { class: 'ui-usage-card__msg-short', text: tr('sem dados'), attrs: { 'aria-hidden': 'true' } });
     const howLong = h('span', { class: 'ui-usage-card__how-long', text: tr('Como ativar') });
@@ -360,7 +426,12 @@ export class UsageCards {
         class: 'ui-usage-card__how',
         type: 'button',
         title: tr('Como mostrar o uso desta conta (abre a ajuda em “Contas e uso”)'),
-        on: { click: () => this.ctx.openHelp(howBtn.dataset.help === 'codex' ? 'codex' : 'usage') },
+        on: {
+          click: () => {
+            const section = howBtn.dataset.help;
+            this.ctx.openHelp(section === 'codex' || section === 'grok' ? section : 'usage');
+          },
+        },
       },
       howLong,
       howShort,
@@ -376,7 +447,7 @@ export class UsageCards {
       { class: 'ui-usage-card', tabIndex: 0, attrs: { 'aria-describedby': tipId } },
       chip,
       flag,
-      h('div', { class: 'ui-usage-card__body' }, h('div', { class: 'ui-usage-card__head' }, name, prov, email, state), meters, msg),
+      h('div', { class: 'ui-usage-card__body' }, h('div', { class: 'ui-usage-card__head' }, name, prov, email, state), meters, stats, msg),
       tip,
     );
     this.refs.set(card, {
@@ -392,6 +463,10 @@ export class UsageCards {
       msg,
       msgLong,
       msgShort,
+      stats,
+      statIn,
+      statOut,
+      statCost,
       how: howBtn,
       howLong,
       howShort,
@@ -408,11 +483,17 @@ export class UsageCards {
     const r = this.refs.get(card)!;
     const now = this.ctx.now();
     const codex = isCodex(a);
+    const grok = isGrok(a);
     updateAccountChip(r.chip, a);
     setStyleVar(card, '--acc', a.color);
     setText(r.name, a.name);
     updateProviderTag(r.prov, codex ? 'codex' : 'claude', a.name);
     setText(r.email, usageSubtitle(a));
+    if (grok) {
+      this.updateGrokCard(r, card, a);
+      return;
+    }
+    setHidden(r.stats, true);
     setAttr(card, 'aria-label', tr('{0}{1}: uso do plano', [a.name, codex ? ' (Codex)' : '']));
 
     const usage = a.usage;
@@ -457,6 +538,71 @@ export class UsageCards {
     r.how.dataset.help = codex ? 'codex' : 'usage';
     setTitle(r.how, codex ? tr('Como o uso do Codex chega ao Habblaud (abre a ajuda em “Codex”)') : tr('Como mostrar o uso desta conta (abre a ajuda em “Contas e uso”)'));
     this.updateTip(r, a, state, meters, now);
+  }
+
+  /** Cartão do Grok Build: a janela do plano, ou tokens e custo das sessões abertas, ou "sem dados ainda". */
+  private updateGrokCard(r: CardRefs, card: HTMLElement, a: AccountInfo): void {
+    const now = this.ctx.now();
+    const totals = grokSessionTotals(this.ctx.store.snapshot?.agents ?? [], a.id);
+    const state = cardState(a);
+    const meters = usageMeters(a, now);
+    const showMeters = hasWindows(a);
+    setAttr(card, 'aria-label', showMeters ? tr('{0}: uso do plano do Grok Build', [a.name]) : tr('{0}: tokens e custo das sessões do Grok Build', [a.name]));
+    setVariant(card, 'is-', showMeters ? state : totals ? 'ok' : 'empty');
+    setHidden(r.meters, !showMeters);
+    if (showMeters) syncMeters(r.meters, r.meterList, meters);
+    r.meters.classList.toggle('is-dim', state !== 'ok');
+    const showAge = showMeters && showsUsageAge(a);
+    setHidden(r.state, !showAge);
+    setHidden(r.flag, showMeters ? state !== 'stale' : true);
+    r.state.classList.toggle('is-fresh', showAge && a.usageStatus === 'ok');
+    if (showAge && a.usage) {
+      const age = relativeTime(a.usage.fetchedAt, now);
+      setText(r.stateText, age);
+      setTitle(r.state, tr('Atualizado {0}: o Grok grava o limite do plano enquanto está aberto.', [age]));
+    }
+    setHidden(r.stats, showMeters || !totals);
+    setHidden(r.msg, showMeters || !!totals);
+    if (!showMeters && totals) {
+      setText(r.statIn, formatTokens(totals.tokensIn));
+      setText(r.statOut, formatTokens(totals.tokensOut));
+      setText(r.statCost, totals.hasCost ? formatUSD(totals.costUSD) : '—');
+    }
+    const [msgLong, msgShort] = usageMessage(a);
+    setText(r.msgLong, msgLong);
+    setText(r.msgShort, msgShort);
+    r.msg.classList.remove('is-noquota');
+    setTitle(r.msg, showMeters || totals ? '' : grokUsageNote(false));
+    setText(r.howLong, tr('Como funciona'));
+    setText(r.howShort, tr('Saber'));
+    r.how.dataset.help = 'grok';
+    setTitle(r.how, tr('Como o uso do Grok Build chega ao Habblaud (abre a ajuda em “Grok Build”)'));
+    this.updateGrokTip(r, a, totals, showMeters ? meters : []);
+  }
+
+  private updateGrokTip(r: CardRefs, a: AccountInfo, totals: GrokSessionTotals | null, meters: UsageMeter[]): void {
+    const now = this.ctx.now();
+    setText(r.tipTitle, `${a.name}${/grok/i.test(a.name) ? '' : ' · Grok Build'}${a.plan ? tr(' · plano {0}', [a.plan]) : ''}`);
+    const rows: [string, string][] = [
+      [tr('Ferramenta'), 'Grok Build'],
+      [tr('Pasta'), a.configDir],
+    ];
+    if (a.plan) rows.push([tr('Plano'), a.plan]);
+    rows.push([tr('Sessões abertas'), String(totals?.sessions ?? a.sessions)]);
+    for (const m of meters) rows.push([m.row, m.view?.summary ?? '—']);
+    if (totals) {
+      rows.push([tr('Tokens de entrada'), formatTokens(totals.tokensIn)]);
+      rows.push([tr('Tokens de saída'), formatTokens(totals.tokensOut)]);
+      rows.push([tr('Custo'), totals.hasCost ? formatUSD(totals.costUSD) : '—']);
+    }
+    if (a.usage && meters.length) {
+      rows.push([tr('Origem'), sourceLabel(a.usage)]);
+      rows.push([tr('Atualizado'), relativeTime(a.usage.fetchedAt, now)]);
+    }
+    syncRows(r.tipRows, rows);
+    setText(r.tipNote, grokUsageNote(!!totals, meters.length > 0));
+    setHidden(r.tipNote, false);
+    setHidden(r.tipSetup, true);
   }
 
   private updateTip(r: CardRefs, a: AccountInfo, state: CardState, meters: UsageMeter[], now: number): void {

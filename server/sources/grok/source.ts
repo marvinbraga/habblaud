@@ -1,8 +1,9 @@
 // Fonte de agentes do Grok Build (CLI `grok`, AgentSource 'grok'). Cada sessão listada em
 // `<GROK_HOME>/active_sessions.json` cujo processo ainda existe vira um personagem na sala do cwd. O que ele está
 // fazendo sai do fim de `updates.jsonl` (ferramenta em andamento, fim de turno); título, modelo e branch saem de
-// `summary.json`; tokens e custo, de `usage.json`. Subagentes (`session_kind` subagent / subagent_fork) entram sob
-// o principal quando ele também está aberto.
+// `summary.json`; tokens e custo, de `usage.json`. O limite do plano (a aba Usage limit de /usage) sai da última
+// linha `billing: fetched credits config` de `logs/unified.jsonl`. Subagentes (`session_kind` subagent / subagent_fork)
+// entram sob o principal quando ele também está aberto.
 //
 // O grok não grava "esperando você" em disco (o aviso de permissão não é persistido): sem isso, a mão levantada não
 // aparece. O escritório acompanha o que os arquivos já contêm, relidos a cada ciclo. Nada é escrito na pasta do grok
@@ -19,6 +20,7 @@ import { errMsg, log } from '../../log';
 import type { Office } from '../../model/office';
 import type { AgentSource } from '../source';
 import { detectGrokAccounts, discoverGrokDirs } from './accounts';
+import { readGrokBilling } from './billing';
 import { findSessionDir, SESSION_ID_RE } from './paths';
 import {
   foldEffects,
@@ -37,6 +39,8 @@ import {
 export const GONE_MS = 5_000;
 /** Intervalo da varredura. */
 export const POLL_MS = 1_000;
+/** O registro do plano é relido no máximo neste intervalo (o arquivo cresce a cada turno). */
+const BILLING_MS = 15_000;
 
 const MAIN_ROLE = tr('Agente principal (Grok Build)');
 const SUB_ROLE = tr('Subagente (Grok Build)');
@@ -73,6 +77,10 @@ interface Account {
   /** Última lista boa de active_sessions (um arquivo rasgado não apaga o escritório). */
   active: ActiveSession[];
   broken: boolean;
+  /** Última vez que o registro do plano foi lido. */
+  billingAt?: number;
+  /** Assinatura da última linha de plano aplicada. */
+  billingKey?: string;
 }
 
 function pidAlive(pid: number): boolean {
@@ -161,6 +169,7 @@ export class GrokSource implements AgentSource {
     const now = this.now();
     const live = new Set<string>();
     for (const acc of this.accs) {
+      this.refreshBilling(acc, now);
       const read = readActiveSessions(acc.dir);
       if (read === undefined) {
         if (!acc.broken) log.warn(tr('Grok Build: active_sessions.json de {0} ilegível; mantendo as sessões já vistas.', [acc.id]));
@@ -196,6 +205,33 @@ export class GrokSource implements AgentSource {
       }
       this.tracks.delete(key);
     }
+  }
+
+  /** Limite do plano (Usage limit): a última linha do registro, quando ela muda. */
+  private refreshBilling(acc: Account, now: number): void {
+    if (acc.billingAt !== undefined && now - acc.billingAt < BILLING_MS) return;
+    acc.billingAt = now;
+    const billing = readGrokBilling(acc.dir);
+    if (!billing) return;
+    const win = billing.usage.windows?.[0];
+    const key = `${billing.usage.fetchedAt}:${win?.usedPercent}:${win?.resetsAt ?? ''}`;
+    if (key === acc.billingKey) return;
+    acc.billingKey = key;
+    this.opts.accounts.setUsage(acc.id, billing.usage);
+    this.pushPlan(acc, billing.plan);
+  }
+
+  /** O plano (subscriptionTier da mesma linha) entra na conta, sem recriar as sessões já vistas. */
+  private pushPlan(acc: Account, plan: string | undefined): void {
+    if (!plan) return;
+    const i = this.accs.indexOf(acc);
+    const det = this.detected[i];
+    if (i < 0 || !det || det.plan === plan) return;
+    this.detected[i] = { ...det, plan };
+    this.opts.accounts.setProviderAccounts(
+      'grok',
+      this.accs.map((a, n) => ({ dir: a.dir, detected: this.detected[n] })),
+    );
   }
 
   private isSub(summary: GrokSummary | undefined): boolean {
