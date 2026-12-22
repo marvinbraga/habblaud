@@ -27,6 +27,11 @@ function deskMats(variant: string | undefined): DeskMats {
       return { top: M.white, edge: ramp('#d7d6d1', 0.05), legs: M.steel, ped: ramp('#dcdbd6', 0.05) };
     case 'dark':
       return { top: M.walnut, edge: ramp('#5f4535', 0.06), legs: M.graphite, ped: ramp('#5a4334', 0.06) };
+    // cores da marca: tampo claro (o que está em cima continua legível) e a cor na borda, nos pés e no painel
+    case 'navy':
+      return { top: M.white, edge: ramp('#0f4a80', 0.06), legs: ramp('#0a3f70', 0.07), ped: ramp('#12497d', 0.06) };
+    case 'orange':
+      return { top: M.oak, edge: ramp('#f08a1c', 0.06), legs: ramp('#e9e8e4', 0.05), ped: ramp('#f39430', 0.06) };
     default:
       return { top: M.oak, edge: M.oakDark, legs: ramp('#e9e8e4', 0.05), ped: ramp('#e6e4de', 0.05) };
   }
@@ -153,7 +158,7 @@ function deskTop(s: BufSprite, seed: number, tone: DeskItemTone): { screen: Box;
 
 /** Tom dos objetos conforme o tampo: no branco, um degrau mais escuros e com sombra firme. */
 function itemTone(variant: string | undefined): DeskItemTone {
-  return variant === 'white' ? 'onLight' : 'light';
+  return variant === 'white' || variant === 'navy' ? 'onLight' : 'light';
 }
 
 export function desk(variant: string | undefined, seed: number): BufFurniture {
@@ -202,6 +207,8 @@ const CHAIR_COLORS: Readonly<Record<string, string>> = {
   red: '#b44a4a',
   green: '#3f8a62',
   gray: '#8b929e',
+  navy: '#17497c',
+  orange: '#ea8420',
 };
 
 function chairRamp(variant: string | undefined): Ramp {

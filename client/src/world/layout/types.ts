@@ -154,9 +154,12 @@ export interface AreaLayout {
   signId?: string;
 }
 
+/** Só no ambiente Lisboa (desenhados em render/lisbon-props.ts). */
+export type LisbonPropKind = 'house' | 'jacaranda' | 'olive' | 'kiosk';
+
 /** Elemento decorativo externo (árvore, arbusto, poste...) desenhado pelo próprio mundo. */
 export interface ExteriorProp {
-  kind: 'tree' | 'pine' | 'bush' | 'flowers' | 'lamp' | 'bench' | 'rock' | 'hedge' | 'parasol' | 'totem' | 'paving';
+  kind: 'tree' | 'pine' | 'bush' | 'flowers' | 'lamp' | 'bench' | 'rock' | 'hedge' | 'parasol' | 'totem' | 'paving' | LisbonPropKind;
   /** px de mundo: ponto central inferior (base). */
   x: number;
   y: number;

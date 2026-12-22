@@ -3,6 +3,8 @@
 // botão de trazer todos de volta.
 import type { AccountInfo, AgentInfo } from '../../../shared/types';
 import { roomTheme } from '../art';
+import { getAmbience } from '../world/constants';
+import { paletteSeed } from '../world/room-palette';
 import type { UiComponent, UiContext } from './context';
 import { moveAgent, orderAgents } from './agentorder';
 import { contextView } from './context-usage';
@@ -250,7 +252,7 @@ export class Sidebar implements UiComponent {
       this.ctx.renameRoom(g.room.id, { x: r.left + 12, y: r.bottom + 4 });
     });
     try {
-      setStyleVar(head, '--room', roomTheme(g.room.seed).accent);
+      setStyleVar(head, '--room', roomTheme(paletteSeed(g.room.id, g.room.seed, getAmbience()), getAmbience()).accent);
     } catch {
       // Sem tema: mantém a cor padrão do CSS.
     }

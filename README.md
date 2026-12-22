@@ -477,6 +477,12 @@ activities and animations. The day/night cycle is still a separate option.
   </tr>
 </table>
 
+#### Ambience
+
+In **Settings → Appearance → Ambience**, **Lisbon** switches the room colors, the furniture and the surroundings to the
+city's: azulejo tiles, terracotta, pastel houses and the Tagus. **Default** is the original look. The page reloads when
+you switch, the choice stays in this browser only, and the themes above still go on top.
+
 ### Languages
 
 The interface is in **Portuguese, English, Spanish and French**. It follows the browser's language; in

@@ -493,6 +493,12 @@ las actividades y las animaciones de los agentes. El ciclo día/noche sigue sien
   </tr>
 </table>
 
+#### Ambiente
+
+En **Configuración → Apariencia → Ambiente**, **Lisboa** cambia los colores de las salas, los muebles y el exterior por
+los de la ciudad: azulejos, terracota, casas de colores y el Tajo. **Predeterminado** es el aspecto original. La página
+se recarga al cambiar, la elección queda solo en este navegador y los temas de arriba siguen aplicándose encima.
+
 ### Idiomas
 
 La interfaz está en **portugués, inglés, español y francés**. Sigue el idioma del navegador; en

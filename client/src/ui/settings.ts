@@ -97,6 +97,7 @@ export class SettingsPopover implements UiComponent {
   private liveliness: ReturnType<typeof segmented<UiPrefs['liveliness']>>;
   private daylight: ReturnType<typeof segmented<UiPrefs['daylight']>>;
   private theme: ReturnType<typeof segmented<UiPrefs['theme']>>;
+  private ambience: ReturnType<typeof segmented<UiPrefs['ambience']>>;
   private coreLayout: ReturnType<typeof segmented<UiPrefs['coreLayout']>>;
   private language: ReturnType<typeof segmented<LanguageChoice>>;
   private soundGroup: SoundSettingsGroup;
@@ -161,6 +162,22 @@ export class SettingsPopover implements UiComponent {
       },
     );
     this.theme.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.') }));
+    this.ambience = segmented<UiPrefs['ambience']>(
+      tr('Ambiente'),
+      [
+        ['default', tr('Padrão')],
+        ['lisbon', tr('Lisboa')],
+      ],
+      (v) => {
+        if (v === ctx.prefs.ambience) return;
+        ctx.updatePrefs({ ambience: v });
+        // a paleta é gravada na sala quando ela nasce: o prédio é montado de novo ao carregar a página
+        location.reload();
+      },
+    );
+    this.ambience.row.append(
+      h('span', { class: 'ui-set__hint ui-set__hint--multiline', text: tr('Lisboa: salas, móveis e área externa nas cores da cidade. Vale só neste navegador, e os temas de Natal e Halloween continuam por cima.\nAo mudar o ambiente, a página será recarregada.') }),
+    );
     this.coreLayout = segmented<UiPrefs['coreLayout']>(
       tr('Layout do escritório'),
       [
@@ -226,7 +243,7 @@ export class SettingsPopover implements UiComponent {
       'div',
       { class: 'ui-popover ui-settings', role: 'dialog', tabIndex: -1, attrs: { 'aria-label': tr('Configurações'), id: 'ui-settings', popover: 'auto' } },
       h('div', { class: 'ui-popover__head' }, h('h2', { text: tr('Configurações') }), close),
-      h('div', { class: 'ui-set-group' }, h('h3', { text: tr('Aparência') }), this.theme.row),
+      h('div', { class: 'ui-set-group' }, h('h3', { text: tr('Aparência') }), this.ambience.row, this.theme.row),
       h(
         'div',
         { class: 'ui-set-group' },
@@ -331,6 +348,7 @@ export class SettingsPopover implements UiComponent {
     this.liveliness.set(p.liveliness);
     this.daylight.set(p.daylight);
     this.theme.set(p.theme);
+    this.ambience.set(p.ambience);
     this.coreLayout.set(p.coreLayout);
     this.language.set(savedLanguage());
     this.soundGroup.render();

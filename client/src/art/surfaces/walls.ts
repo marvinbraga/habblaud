@@ -19,6 +19,36 @@ export const WALL_FACE_H = TILE * 2;
 export const WALL_CAP_H = 4;
 export const BASEBOARD_H = 3;
 
+/** Um quarto do desenho do azulejo (8x8, com o rejunte na última linha e coluna): o espelho forma a flor de 16x16. */
+const AZULEJO = [
+  '##+....-',
+  '#++#...-',
+  '++##+..-',
+  '.##..#.-',
+  '..+.##.-',
+  '...##+.-',
+  '....+.#-',
+  '-------',
+] as const;
+
+/** Azulejo português: fiada lisa e barra azul em cima; embaixo, a flor espelhada de quatro peças. */
+function azulejo(b: PixelBuf, fy: number, fh: number, base: string, blue: string): void {
+  const grout = shade(base, -0.08);
+  const soft = mix(base, blue, 0.45);
+  const top = fy + fh - TILE;
+  for (let x = 7; x < TILE; x += 8) b.vline(x, fy, top - 3, grout);
+  b.hline(0, TILE - 1, top - 2, blue);
+  b.hline(0, TILE - 1, top - 1, soft);
+  for (let y = 0; y < TILE; y++) {
+    for (let x = 0; x < TILE; x++) {
+      const qx = x < 8 ? 7 - x : x - 8;
+      const qy = y < 8 ? 7 - y : y - 8;
+      const c = AZULEJO[qy][qx] ?? '-';
+      b.set(x, top + y, c === '#' ? blue : c === '+' ? soft : c === '-' ? grout : base);
+    }
+  }
+}
+
 /** Cor da tampa (topo da parede), levemente tingida pela cor da parede. */
 export function capColor(style: WallStyle): string {
   return mix(style.exterior ? '#4a4f5c' : '#3d4356', style.base, 0.1);
@@ -116,6 +146,24 @@ export function wallFaceTile(style: WallStyle, variant: number, col: number): Pi
       for (let i = 0; i < 8; i++) b.set(Math.floor(r() * TILE), fy + Math.floor(r() * fh), r() < 0.5 ? '#d8dbe0' : '#b8bdc6');
       b.hline(0, TILE - 1, fy + Math.floor(fh / 2), 'rgba(120,126,138,0.35)');
       if (col % 2 === 1) b.vline(TILE - 1, fy, fy + fh - 1, 'rgba(120,126,138,0.35)');
+      break;
+    }
+    case 'azulejo':
+      azulejo(b, fy, fh, base, style.accent ?? '#2f62a8');
+      break;
+    case 'painted_panel': {
+      // Lambri de tábuas pintadas na metade de baixo, com um friso de cor.
+      const w = ramp(trim, 0.05);
+      const top = fy + Math.floor(fh * 0.5);
+      b.rect(0, top, TILE, fy + fh - top, w.base);
+      for (let x = 0; x < TILE; x += 4) {
+        b.vline(x, top, fy + fh - 1, w.dk);
+        b.vline(x + 1, top + 1, fy + fh - 1, w.lt);
+      }
+      const line = style.accent ?? w.hi;
+      b.hline(0, TILE - 1, top - 2, shade(line, 0.08));
+      b.hline(0, TILE - 1, top - 1, line);
+      b.hline(0, TILE - 1, top, w.dk);
       break;
     }
     case 'plain':

@@ -10,6 +10,15 @@ do meio (0.**3**.0).
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Ambiente Lisboa.** Em **Configurações › Aparência › Ambiente**, escolha **Lisboa** para ver o escritório com as cores
+  da cidade: dez paletas para as salas (de azulejo e terracota a amarelo-bonde e jacarandá), mesas, cadeiras, sofás e
+  poltronas em azul-marinho e laranja, copa e banheiros com azulejos azuis e brancos e, do lado de fora, casario,
+  calçada portuguesa, bonde amarelo e a margem do Tejo. **Padrão** mantém o visual de sempre. A escolha fica neste
+  navegador e recarrega a página; os temas de Natal e Halloween continuam por cima, e as visitas do Habblaud World
+  mostram os prédios no visual original.
+
 ## [1.0.12] - 2026-12-21
 
 ### Adicionado

@@ -3,6 +3,8 @@
 // responder, o terminal, a aprovação no lugar do modo de permissão, sem custo) e a dica dos hooks do Codex.
 import type { Activity, AgentInfo, FeedItem, RecentSession, RoomInfo, ShellJob, TaskItem } from '../../../shared/types';
 import { roomTheme } from '../art';
+import { getAmbience } from '../world/constants';
+import { paletteSeed } from '../world/room-palette';
 import { createAvatarPlaceholder, updateAvatar } from './avatar';
 import { CharacterEditor } from './character-editor';
 import { contextView } from './context-usage';
@@ -978,7 +980,7 @@ class RoomView {
     setText(this.path, shortPath(r.path));
     setTitle(this.path, r.path);
     try {
-      setStyleVar(this.swatch, '--room', roomTheme(r.seed).accent);
+      setStyleVar(this.swatch, '--room', roomTheme(paletteSeed(r.id, r.seed, getAmbience()), getAmbience()).accent);
     } catch {
       // Sem tema: cor padrão.
     }

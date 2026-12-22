@@ -10,6 +10,19 @@ export const COL_W = 16;
 export const ROOM_H = 12;
 /** Altura do corredor que corta o prédio de leste a oeste. */
 export const CORRIDOR_H = 5;
+/** Ambiente do escritório: o original ('default') ou a sede em Lisboa (cores, móveis e área externa). Só desta página. */
+export type Ambience = 'default' | 'lisbon';
+let ambience: Ambience = 'default';
+
+/** Chamado uma vez, antes de criar o mundo: a paleta é gravada na sala quando ela nasce (trocar recarrega a página). */
+export function setAmbience(a: Ambience): void {
+  ambience = a;
+}
+
+export function getAmbience(): Ambience {
+  return ambience;
+}
+
 let coreLayout: CoreLayout = 'full';
 
 /** Escolhido no boot, antes de montar o prédio (trocar recarrega a página: as salas mudam de coluna). */

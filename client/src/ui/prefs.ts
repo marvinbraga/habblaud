@@ -4,6 +4,7 @@ import { DEFAULT_SOUND_SETTINGS, sanitizeSoundSettings, type SoundSettings } fro
 import type { Dismissal } from './dismiss';
 import type { CoreLayout, DaylightMode, WorldOptions } from '../world/api';
 import { DEFAULT_WORLD_OPTIONS } from '../world/api';
+import type { Ambience } from '../world/constants';
 
 export const PREFS_KEY = 'habblaud:prefs';
 
@@ -16,6 +17,8 @@ export interface UiPrefs {
   theme: NonNullable<WorldOptions['theme']>;
   /** Layout do escritório: completo, compacto ou individual (vale ao recarregar a página). */
   coreLayout: CoreLayout;
+  /** Ambiente: o original ou Lisboa (vale ao recarregar a página). Só deste navegador: nunca vai para o Habblaud World. */
+  ambience: Ambience;
   /** Economia de energia: escritório desenhado em densidade 1 (desligada por padrão). */
   powerSave: boolean;
   carArrivals: boolean;
@@ -48,6 +51,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   daylight: 'auto',
   theme: 'auto',
   coreLayout: 'full',
+  ambience: 'default',
   powerSave: false,
   carArrivals: true,
   sound: false,
@@ -81,6 +85,7 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
     daylight: oneOf(o.daylight, ['auto', 'day', 'night'] as const, o.dayNight === false ? 'day' : d.daylight),
     theme: oneOf(o.theme, ['auto', 'none', 'christmas', 'halloween'] as const, d.theme),
     coreLayout: oneOf(o.coreLayout, ['full', 'compact', 'individual'] as const, d.coreLayout),
+    ambience: oneOf(o.ambience, ['default', 'lisbon'] as const, d.ambience),
     powerSave: bool(o.powerSave, d.powerSave),
     carArrivals: bool(o.carArrivals, d.carArrivals),
     sound: bool(o.sound, d.sound),

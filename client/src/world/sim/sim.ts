@@ -4,7 +4,8 @@ import { partsKey } from '../../../../shared/appearance';
 import type { AgentInfo, AgentStatus, OfficeSnapshot, Provider, RoomInfo } from '../../../../shared/types';
 import type { ArtModule, Dir, RoomTheme } from '../../art/api';
 import type { WorldOptions } from '../api';
-import { COL_W, COMPACT_DELAY_MS, DISMANTLE_DELAY_MS, FOOT_DX, FOOT_DY, MISSING_DEBOUNCE_MS, RUN_SPEED, TILE, WALK_SPEED } from '../constants';
+import { COL_W, COMPACT_DELAY_MS, DISMANTLE_DELAY_MS, FOOT_DX, FOOT_DY, getAmbience, MISSING_DEBOUNCE_MS, RUN_SPEED, TILE, WALK_SPEED } from '../constants';
+import { paletteSeed, releasePalette } from '../room-palette';
 import { assembleBuilding, type BuildingLayout } from '../layout/building';
 import { RECEPTION_ID } from '../layout/core';
 import { ENTRANCE_ROW } from '../layout/corridor';
@@ -307,7 +308,8 @@ export class Sim {
   private createRoom(r: RoomInfo, first: boolean, now: number): RoomState {
     let theme = FALLBACK_THEME;
     try {
-      theme = this.art.roomTheme(r.seed) ?? FALLBACK_THEME;
+      const ambience = this.visit ? 'default' : getAmbience();
+      theme = this.art.roomTheme(paletteSeed(r.id, r.seed, ambience), ambience) ?? FALLBACK_THEME;
     } catch {
       theme = FALLBACK_THEME;
     }
@@ -717,6 +719,7 @@ export class Sim {
     for (const [id, room] of this.rooms) {
       if (room.phase === 'gone') {
         this.rooms.delete(id);
+        if (!this.visit) releasePalette(id);
         dirty = true;
       }
     }

@@ -7,8 +7,9 @@ import { DEFAULT_WORLD_OPTIONS, seasonalThemeFor, type Selection, type SocialEve
 import { loadWorldAssets, type WorldAssets } from './assets';
 import { Camera, overviewFrame, renderDpr } from './camera';
 import { createDebug, type WorldDebug } from './debug';
-import { BUILDING_H, COL_W } from './constants';
+import { BUILDING_H, COL_W, getAmbience } from './constants';
 import { RECEPTION_ID } from './layout/core';
+import { riverGeometry } from './layout/exterior-lisbon';
 import { inRect } from './layout/geometry';
 import { attachInput, type Hit } from './input';
 import type { AgentInfo } from '../../../shared/types';
@@ -55,10 +56,12 @@ export interface CreateWorldOptions {
 export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: CreateWorldOptions = {}): WorldApi & { debug: WorldDebug; visit: VisitWorld } {
   let options: WorldOptions = { ...DEFAULT_WORLD_OPTIONS };
   const visitMode = !!o.visit;
+  // O ambiente é só do seu escritório: o prédio dos outros (Visita) aparece no original.
+  const ambience = visitMode ? 'default' : getAmbience();
   const camera = new Camera();
   // Simulação e desenho são recriados quando o timelapse entra, pula ou sai (rebuild).
   let sim = new Sim(art, () => options, undefined, { visit: visitMode, cars: !visitMode });
-  let renderer = new Renderer(canvas, art, sim, camera);
+  let renderer = new Renderer(canvas, art, sim, camera, ambience);
   /** Canvas da tela: sempre na densidade real (textos nítidos). */
   const view = renderer.ctx;
   /** Economia de energia: o mundo é desenhado neste canvas em 1× e ampliado no da tela (null fora da economia). */
@@ -133,6 +136,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const updateBounds = () => {
     const b = buildingRect();
     camera.bounds = { x: b.x - 7 * TILE, y: b.y - 6 * TILE, w: b.w + 14 * TILE, h: b.h + 18 * TILE };
+    // Lisboa: dá para descer até o fim do rio e da ponte
+    if (ambience === 'lisbon') camera.bounds.h = riverGeometry().bottomY - camera.bounds.y;
     const fit = camera.fitZoom(b, 16);
     camera.minZoom = Math.min(1, Math.max(0.25, fit));
     camera.clamp();
@@ -452,7 +457,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     // As carteiras ao vivo gravam a cada 5 s: não perde o que mudou desde a última vez (no replay, não grava nada).
     sim.social.wallets.save(Date.now());
     sim = new Sim(art, () => options, playback ? null : undefined, { visit: visitMode, cars: !visitMode });
-    renderer = new Renderer(scene ?? canvas, art, sim, camera);
+    renderer = new Renderer(scene ?? canvas, art, sim, camera, ambience);
     if (assets) renderer.setAssets(assets);
     if (playback) {
       const p = playback;

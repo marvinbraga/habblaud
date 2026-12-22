@@ -17,6 +17,10 @@ export interface ExteriorLayout {
   /** Linha central da rua (px), para as faixas tracejadas. */
   streetY: number;
   streetH: number;
+  /** Halos a mais no mapa de luz, à noite (centro e tamanho em px; `a` = força 0..1). */
+  lights?: { x: number; y: number; w: number; h: number; a: number }[];
+  /** false: sem vaga-lumes (chão de pedra e água). */
+  fireflies?: boolean;
 }
 
 export interface StreetGeometry {

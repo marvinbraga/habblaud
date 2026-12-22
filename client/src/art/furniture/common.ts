@@ -1,4 +1,5 @@
 // Copa, lounge, banheiro e recepção. Coordenadas de desenho = footprint (base em y = h*TILE).
+import type { FurnitureSkin } from '../api';
 import { mix, ramp, shade, type Ramp } from '../core/color';
 import type { PixelBuf } from '../core/pixbuf';
 import { floorSheet, rectAt, type BufFurniture } from '../core/sprite';
@@ -7,6 +8,8 @@ import { M, contact, foliage, frontFace, glass, monitorBack, mug, papers, pick, 
 // ------------------------------------------------------------------ copa
 
 const CAB = ramp('#d8b98f', 0.06);
+/** Gabinetes pintados. */
+const CAB_SKIN: Readonly<Record<FurnitureSkin, Ramp>> = { navy: ramp('#1d5590', 0.06), orange: ramp('#ee9034', 0.06) };
 const TOP = ramp('#eceae5', 0.04);
 
 /** Remove o contorno lateral (x = -1 e x = 16) para módulos que se encaixam lado a lado. */
@@ -18,27 +21,28 @@ function seamless(b: PixelBuf, w = 16): void {
 }
 
 /** Bancada encostada na parede norte: tampo claro e gabinete de madeira. */
-function counterBase(b: PixelBuf, kind: 'plain' | 'drawers' | 'doors'): void {
+function counterBase(b: PixelBuf, kind: 'plain' | 'drawers' | 'doors', skin: FurnitureSkin | undefined): void {
   // Gabinete.
-  frontFace(b, 0, 5, 16, 11, CAB);
-  b.vline(0, 5, 15, CAB.lt);
-  b.vline(15, 5, 13, CAB.dd);
+  const cab = skin ? CAB_SKIN[skin] : CAB;
+  frontFace(b, 0, 5, 16, 11, cab);
+  b.vline(0, 5, 15, cab.lt);
+  b.vline(15, 5, 13, cab.dd);
   b.rect(1, 14, 14, 2, '#5a4a3c');
   b.hline(1, 14, 14, '#43372d');
   if (kind === 'drawers') {
     for (const y of [8, 11]) {
-      b.hline(1, 14, y, CAB.dd);
-      b.hline(1, 14, y + 1, CAB.lt);
+      b.hline(1, 14, y, cab.dd);
+      b.hline(1, 14, y + 1, cab.lt);
     }
     for (const y of [6, 9, 12]) b.rect(6, y, 4, 1, '#8b939f');
   } else if (kind === 'doors') {
-    b.vline(7, 6, 13, CAB.dd);
-    b.vline(8, 6, 13, CAB.lt);
+    b.vline(7, 6, 13, cab.dd);
+    b.vline(8, 6, 13, cab.lt);
     b.rect(5, 8, 1, 3, '#8b939f');
     b.rect(10, 8, 1, 3, '#8b939f');
   } else {
     b.rect(12, 8, 1, 3, '#8b939f');
-    b.hline(1, 14, 6, CAB.lt);
+    b.hline(1, 14, 6, cab.lt);
   }
   // Tampo de pedra clara com borda.
   topFace(b, 0, -3, 16, 7, TOP);
@@ -47,19 +51,19 @@ function counterBase(b: PixelBuf, kind: 'plain' | 'drawers' | 'doors'): void {
   for (const [x, y] of [[3, -1], [11, 1], [7, 0]] as const) b.set(x, y, TOP.base);
 }
 
-export function counter(variant: string | undefined): BufFurniture {
+export function counter(variant: string | undefined, skin?: FurnitureSkin): BufFurniture {
   const s = floorSheet(1, 1, 6);
-  counterBase(s.buf, variant === 'drawers' ? 'drawers' : 'plain');
+  counterBase(s.buf, variant === 'drawers' ? 'drawers' : 'plain', skin);
   s.buf.outline();
   seamless(s.buf);
   contact(s.buf, 0, 14, 16, 3, 0.2);
   return { base: s };
 }
 
-export function counterSink(): BufFurniture {
+export function counterSink(skin?: FurnitureSkin): BufFurniture {
   const s = floorSheet(1, 1, 10);
   const b = s.buf;
-  counterBase(b, 'doors');
+  counterBase(b, 'doors', skin);
   // Cuba inox embutida.
   b.rect(3, -1, 10, 4, '#aeb6c2');
   b.rect(4, 0, 8, 3, '#7d8592');
@@ -78,10 +82,10 @@ export function counterSink(): BufFurniture {
   return { base: s };
 }
 
-export function coffeeMachine(state: number): BufFurniture {
+export function coffeeMachine(state: number, skin?: FurnitureSkin): BufFurniture {
   const s = floorSheet(1, 1, 18);
   const b = s.buf;
-  counterBase(b, 'drawers');
+  counterBase(b, 'drawers', skin);
   const on = state >= 1;
   const body = ramp('#3a3f4b', 0.06);
   const steel = ramp('#c3cad4', 0.06);
@@ -122,10 +126,10 @@ export function coffeeMachine(state: number): BufFurniture {
   return { base: s };
 }
 
-export function microwave(): BufFurniture {
+export function microwave(skin?: FurnitureSkin): BufFurniture {
   const s = floorSheet(1, 1, 12);
   const b = s.buf;
-  counterBase(b, 'plain');
+  counterBase(b, 'plain', skin);
   const body = ramp('#e8eaee', 0.05);
   topFace(b, 1, -11, 14, 3, body);
   frontFace(b, 1, -8, 14, 9, body);
@@ -237,18 +241,21 @@ export function cafeTable(): BufFurniture {
 
 const CAFE_SEAT = ramp('#e0a84a', 0.07);
 
-export function cafeChair(variant: string | undefined): BufFurniture {
+const CAFE_SKIN: Readonly<Record<FurnitureSkin, Ramp>> = { navy: ramp('#1f5690', 0.07), orange: ramp('#f0912f', 0.07) };
+
+export function cafeChair(variant: string | undefined, skin?: FurnitureSkin): BufFurniture {
   const v = variant ?? 'down';
+  const chair = skin ? CAFE_SKIN[skin] : CAFE_SEAT;
   const s = floorSheet(1, 1, 10);
   const b = s.buf;
   const legs = '#3a3f4b';
   for (const x of [4, 11]) b.vline(x, 9, 15, legs);
   for (const x of [5, 10]) b.vline(x, 9, 13, '#5a6070');
   const seat = () => {
-    b.rect(3, 5, 10, 4, CAFE_SEAT.lt);
-    b.hline(3, 12, 5, CAFE_SEAT.hi);
-    b.hline(3, 12, 8, CAFE_SEAT.dk);
-    b.hline(3, 12, 9, CAFE_SEAT.dd);
+    b.rect(3, 5, 10, 4, chair.lt);
+    b.hline(3, 12, 5, chair.hi);
+    b.hline(3, 12, 8, chair.dk);
+    b.hline(3, 12, 9, chair.dd);
   };
   const backPanel = (x: number, y: number, w: number, h: number, m: Ramp) => {
     b.rect(x, y, w, h, m.base);
@@ -258,7 +265,7 @@ export function cafeChair(variant: string | undefined): BufFurniture {
   };
   if (v === 'down') {
     for (const x of [4, 11]) b.vline(x, -3, 5, legs);
-    backPanel(3, -6, 10, 5, CAFE_SEAT);
+    backPanel(3, -6, 10, 5, chair);
     seat();
     b.outline();
   contact(b, 2, 13, 12, 3, 0.2);
@@ -270,10 +277,10 @@ export function cafeChair(variant: string | undefined): BufFurniture {
     const front = floorSheet(1, 1, 10);
     const f = front.buf;
     for (const x of [4, 11]) f.vline(x, 6, 10, legs);
-    f.rect(3, 3, 10, 5, CAFE_SEAT.base);
-    f.hline(3, 12, 3, CAFE_SEAT.hi);
-    f.hline(3, 12, 7, CAFE_SEAT.dk);
-    f.vline(12, 3, 7, CAFE_SEAT.dk);
+    f.rect(3, 3, 10, 5, chair.base);
+    f.hline(3, 12, 3, chair.hi);
+    f.hline(3, 12, 7, chair.dk);
+    f.vline(12, 3, 7, chair.dk);
     f.outline();
     return { base: s, front };
   }
@@ -281,7 +288,7 @@ export function cafeChair(variant: string | undefined): BufFurniture {
   seat();
   const bx = v === 'left' ? 11 : 3;
   b.vline(bx + 1, 0, 8, legs);
-  backPanel(bx, -6, 2, 12, CAFE_SEAT);
+  backPanel(bx, -6, 2, 12, chair);
   b.outline();
   return { base: s };
 }
@@ -290,14 +297,19 @@ export function cafeChair(variant: string | undefined): BufFurniture {
 
 const SOFA = ramp('#5b7fbd', 0.07);
 const PILLOW = ramp('#ee8d3e', 0.07);
+/** Estofados nas cores da marca, com a almofada na outra cor. */
+const UPHOLSTERY: Readonly<Record<FurnitureSkin, { fabric: Ramp; pillow: Ramp }>> = {
+  navy: { fabric: ramp('#1f558f', 0.07), pillow: PILLOW },
+  orange: { fabric: ramp('#ea8a2c', 0.07), pillow: ramp('#1f558f', 0.07) },
+};
 
-function pillow(b: PixelBuf, x: number, y: number): void {
-  b.rect(x, y, 6, 5, PILLOW.base);
-  b.hline(x + 1, x + 4, y, PILLOW.hi);
-  b.vline(x, y + 1, y + 3, PILLOW.lt);
-  b.vline(x + 5, y + 1, y + 4, PILLOW.dk);
-  b.hline(x + 1, x + 5, y + 4, PILLOW.dk);
-  b.set(x + 2, y + 2, PILLOW.dk);
+function pillow(b: PixelBuf, x: number, y: number, accent: Ramp): void {
+  b.rect(x, y, 6, 5, accent.base);
+  b.hline(x + 1, x + 4, y, accent.hi);
+  b.vline(x, y + 1, y + 3, accent.lt);
+  b.vline(x + 5, y + 1, y + 4, accent.dk);
+  b.hline(x + 1, x + 5, y + 4, accent.dk);
+  b.set(x + 2, y + 2, accent.dk);
 }
 
 /** Almofada estofada (retângulo com cantos arredondados, topo iluminado e base sombreada). */
@@ -314,14 +326,14 @@ function cushion(b: PixelBuf, x: number, y: number, w: number, h: number, m: Ram
 }
 
 /** Braço enrolado do sofa/poltrona (topo arredondado + face frontal). */
-function rollArm(b: PixelBuf, x: number, top: number, w: number, bottom: number): void {
-  b.rect(x, top + 2, w, bottom - top - 2, SOFA.base);
-  b.rect(x, top, w, 3, SOFA.lt);
-  b.hline(x + 1, x + w - 2, top, SOFA.hi);
-  b.hline(x, x + w - 1, top + 3, SOFA.dk);
-  b.vline(x, top + 3, bottom, SOFA.lt);
-  b.vline(x + w - 1, top + 1, bottom, SOFA.dk);
-  b.hline(x, x + w - 1, bottom, SOFA.dd);
+function rollArm(b: PixelBuf, x: number, top: number, w: number, bottom: number, fabric: Ramp): void {
+  b.rect(x, top + 2, w, bottom - top - 2, fabric.base);
+  b.rect(x, top, w, 3, fabric.lt);
+  b.hline(x + 1, x + w - 2, top, fabric.hi);
+  b.hline(x, x + w - 1, top + 3, fabric.dk);
+  b.vline(x, top + 3, bottom, fabric.lt);
+  b.vline(x + w - 1, top + 1, bottom, fabric.dk);
+  b.hline(x, x + w - 1, bottom, fabric.dd);
   b.clear(x, top);
   b.clear(x + w - 1, top);
 }
@@ -333,65 +345,66 @@ function legs(b: PixelBuf, xs: readonly number[], y: number): void {
   }
 }
 
-export function sofa(variant: string | undefined): BufFurniture {
+export function sofa(variant: string | undefined, skin?: FurnitureSkin): BufFurniture {
+  const { fabric, pillow: accent } = skin ? UPHOLSTERY[skin] : { fabric: SOFA, pillow: PILLOW };
   const up = variant === 'up';
   const s = floorSheet(3, 1, 14);
   const b = s.buf;
   if (!up) {
     // Encosto com 3 almofadas (de frente para a câmera).
-    b.rect(5, -11, 38, 13, SOFA.dk);
-    b.hline(6, 41, -11, SOFA.base);
-    for (let i = 0; i < 3; i++) cushion(b, 6 + i * 12, -10, 12, 11, SOFA, 2);
-    b.hline(6, 41, 1, SOFA.dd);
+    b.rect(5, -11, 38, 13, fabric.dk);
+    b.hline(6, 41, -11, fabric.base);
+    for (let i = 0; i < 3; i++) cushion(b, 6 + i * 12, -10, 12, 11, fabric, 2);
+    b.hline(6, 41, 1, fabric.dd);
     // Assento com 3 almofadas e borda frontal clara.
-    for (let i = 0; i < 3; i++) cushion(b, 6 + i * 12, 2, 12, 7, ramp(SOFA.lt, 0.06), 4);
+    for (let i = 0; i < 3; i++) cushion(b, 6 + i * 12, 2, 12, 7, ramp(fabric.lt, 0.06), 4);
     // Base frontal e pés.
-    b.rect(5, 9, 38, 5, SOFA.dk);
-    b.hline(5, 42, 9, SOFA.base);
-    b.hline(5, 42, 13, SOFA.dd);
+    b.rect(5, 9, 38, 5, fabric.dk);
+    b.hline(5, 42, 9, fabric.base);
+    b.hline(5, 42, 13, fabric.dd);
     legs(b, [7, 39], 14);
-    rollArm(b, 0, -5, 6, 13);
-    rollArm(b, 42, -5, 6, 13);
+    rollArm(b, 0, -5, 6, 13, fabric);
+    rollArm(b, 42, -5, 6, 13, fabric);
     legs(b, [1, 45], 14);
-    pillow(b, 7, -5);
-    pillow(b, 35, -5);
+    pillow(b, 7, -5, accent);
+    pillow(b, 35, -5, accent);
     b.outline();
     contact(b, -1, 13, 50, 4, 0.24);
     return { base: s };
   }
   // De costas (quem senta olha para o norte): base = braços altos + faixa do assento + só o topo
   // das almofadas; front = traseira do encosto (painel contínuo, sem divisões de assento).
-  backSeat(b, 5, 42);
-  pillowTop(b, 8, -3);
-  pillowTop(b, 34, -3);
-  rollArm(b, 0, -7, 6, 13);
-  rollArm(b, 42, -7, 6, 13);
+  backSeat(b, 5, 42, fabric);
+  pillowTop(b, 8, -3, accent);
+  pillowTop(b, 34, -3, accent);
+  rollArm(b, 0, -7, 6, 13, fabric);
+  rollArm(b, 42, -7, 6, 13, fabric);
   b.outline();
   contact(b, -1, 13, 50, 4, 0.24);
   const front = floorSheet(3, 1, 14);
   const f = front.buf;
-  backPanel(f, 0, 47);
+  backPanel(f, 0, 47, fabric);
   darkLegs(f, [2, 23, 44], 14);
   f.outline();
   return { base: s, front };
 }
 
 /** Faixa do assento vista por trás do encosto (topo claro, borda de trás mais escura). */
-function backSeat(b: PixelBuf, x0: number, x1: number): void {
-  const seat = ramp(SOFA.lt, 0.06);
+function backSeat(b: PixelBuf, x0: number, x1: number, fabric: Ramp): void {
+  const seat = ramp(fabric.lt, 0.06);
   b.rect(x0, -3, x1 - x0 + 1, 5, seat.base);
-  b.hline(x0, x1, -3, SOFA.base);
+  b.hline(x0, x1, -3, fabric.base);
   b.hline(x0, x1, -2, seat.lt);
 }
 
 /** Só a parte de cima da almofada, aparecendo acima do encosto. */
-function pillowTop(b: PixelBuf, x: number, y: number): void {
-  b.rect(x, y, 6, 4, PILLOW.base);
-  b.hline(x + 1, x + 4, y, PILLOW.hi);
-  b.vline(x, y + 1, y + 3, PILLOW.lt);
-  b.vline(x + 5, y + 1, y + 3, PILLOW.dk);
-  b.set(x, y, PILLOW.lt);
-  b.set(x + 5, y, PILLOW.dk);
+function pillowTop(b: PixelBuf, x: number, y: number, accent: Ramp): void {
+  b.rect(x, y, 6, 4, accent.base);
+  b.hline(x + 1, x + 4, y, accent.hi);
+  b.vline(x, y + 1, y + 3, accent.lt);
+  b.vline(x + 5, y + 1, y + 3, accent.dk);
+  b.set(x, y, accent.lt);
+  b.set(x + 5, y, accent.dk);
 }
 
 /**
@@ -399,23 +412,23 @@ function pillowTop(b: PixelBuf, x: number, y: number): void {
  * borda superior arredondada (rolo claro + vivo escuro), laterais sombreadas e base mais escura.
  * Ocupa y = 1..13 do footprint (cobre o tronco de quem senta; a cabeça fica à mostra).
  */
-function backPanel(f: PixelBuf, x0: number, x1: number): void {
-  const back = SOFA.dk;
-  const deep = SOFA.dd;
+function backPanel(f: PixelBuf, x0: number, x1: number, fabric: Ramp): void {
+  const back = fabric.dk;
+  const deep = fabric.dd;
   // Rolo superior arredondado.
-  f.hline(x0 + 3, x1 - 3, 1, SOFA.lt);
-  f.hline(x0 + 1, x1 - 1, 2, SOFA.base);
-  f.hline(x0 + 4, x0 + 9, 2, SOFA.lt);
-  f.hline(x0, x1, 3, SOFA.base);
-  f.set(x0 + 2, 1, SOFA.base);
-  f.set(x1 - 2, 1, SOFA.base);
+  f.hline(x0 + 3, x1 - 3, 1, fabric.lt);
+  f.hline(x0 + 1, x1 - 1, 2, fabric.base);
+  f.hline(x0 + 4, x0 + 9, 2, fabric.lt);
+  f.hline(x0, x1, 3, fabric.base);
+  f.set(x0 + 2, 1, fabric.base);
+  f.set(x1 - 2, 1, fabric.base);
   // Vivo sob o rolo e face traseira lisa.
   f.hline(x0, x1, 4, deep);
   f.rect(x0, 5, x1 - x0 + 1, 7, back);
   // Leve curvatura: a parte de cima da face pega um pouco mais de luz.
-  f.hline(x0, x1, 5, mix(back, SOFA.base, 0.45));
-  f.hline(x0, x1, 6, mix(back, SOFA.base, 0.2));
-  f.vline(x0, 4, 12, SOFA.base);
+  f.hline(x0, x1, 5, mix(back, fabric.base, 0.45));
+  f.hline(x0, x1, 6, mix(back, fabric.base, 0.2));
+  f.vline(x0, 4, 12, fabric.base);
   f.vline(x1, 3, 12, deep);
   // Base mais escura (sombra embaixo do estofado).
   f.hline(x0, x1, 12, deep);
@@ -430,33 +443,34 @@ function darkLegs(b: PixelBuf, xs: readonly number[], y: number): void {
   }
 }
 
-export function armchair(variant: string | undefined): BufFurniture {
+export function armchair(variant: string | undefined, skin?: FurnitureSkin): BufFurniture {
+  const fabric = skin ? UPHOLSTERY[skin].fabric : SOFA;
   const v = variant ?? 'down';
   const s = floorSheet(1, 1, 14);
   const b = s.buf;
   if (v === 'down' || v === 'up') {
     if (v === 'down') {
-      b.rect(3, -10, 10, 12, SOFA.dk);
-      cushion(b, 3, -9, 10, 10, SOFA, 2);
-      cushion(b, 3, 2, 10, 7, ramp(SOFA.lt, 0.06), 4);
-      b.rect(3, 9, 10, 5, SOFA.dk);
-      b.hline(3, 12, 9, SOFA.base);
-      rollArm(b, 0, -4, 4, 13);
-      rollArm(b, 12, -4, 4, 13);
+      b.rect(3, -10, 10, 12, fabric.dk);
+      cushion(b, 3, -9, 10, 10, fabric, 2);
+      cushion(b, 3, 2, 10, 7, ramp(fabric.lt, 0.06), 4);
+      b.rect(3, 9, 10, 5, fabric.dk);
+      b.hline(3, 12, 9, fabric.base);
+      rollArm(b, 0, -4, 4, 13, fabric);
+      rollArm(b, 12, -4, 4, 13, fabric);
       legs(b, [1, 13], 14);
       b.outline();
       contact(b, -1, 13, 18, 4, 0.24);
       return { base: s };
     }
     // De costas: mesma leitura do sofá (braços altos, assento atrás do encosto, encosto contínuo).
-    backSeat(b, 3, 12);
-    rollArm(b, 0, -6, 4, 13);
-    rollArm(b, 12, -6, 4, 13);
+    backSeat(b, 3, 12, fabric);
+    rollArm(b, 0, -6, 4, 13, fabric);
+    rollArm(b, 12, -6, 4, 13, fabric);
     b.outline();
     contact(b, -1, 13, 18, 4, 0.24);
     const front = floorSheet(1, 1, 14);
     const f = front.buf;
-    backPanel(f, 0, 15);
+    backPanel(f, 0, 15, fabric);
     darkLegs(f, [1, 13], 14);
     f.outline();
     return { base: s, front };
@@ -464,17 +478,17 @@ export function armchair(variant: string | undefined): BufFurniture {
   // Lateral: encosto do lado oposto ao olhar, braço baixo na frente.
   const left = v === 'left';
   const bx = left ? 11 : 0;
-  cushion(b, 1, 2, 14, 8, ramp(SOFA.lt, 0.06), 5);
-  b.rect(1, 9, 14, 5, SOFA.dk);
-  b.hline(1, 14, 9, SOFA.base);
-  b.rect(bx, -10, 5, 24, SOFA.base);
-  b.rect(bx, -10, 5, 2, SOFA.lt);
-  b.hline(bx + 1, bx + 3, -10, SOFA.hi);
-  b.vline(bx, -8, 13, SOFA.lt);
-  b.vline(bx + 4, -8, 13, SOFA.dk);
+  cushion(b, 1, 2, 14, 8, ramp(fabric.lt, 0.06), 5);
+  b.rect(1, 9, 14, 5, fabric.dk);
+  b.hline(1, 14, 9, fabric.base);
+  b.rect(bx, -10, 5, 24, fabric.base);
+  b.rect(bx, -10, 5, 2, fabric.lt);
+  b.hline(bx + 1, bx + 3, -10, fabric.hi);
+  b.vline(bx, -8, 13, fabric.lt);
+  b.vline(bx + 4, -8, 13, fabric.dk);
   b.clear(bx, -10);
   b.clear(bx + 4, -10);
-  b.hline(bx, bx + 4, 13, SOFA.dd);
+  b.hline(bx, bx + 4, 13, fabric.dd);
   legs(b, [1, 13], 14);
   b.outline();
   contact(b, -1, 13, 18, 4, 0.24);
@@ -544,7 +558,7 @@ export function pingpongTable(): BufFurniture {
   return { base: s };
 }
 
-const BEANBAG: Readonly<Record<string, string>> = { red: '#d65454', blue: '#4f78c8', yellow: '#e8b83f', green: '#4fae6a' };
+const BEANBAG: Readonly<Record<string, string>> = { red: '#d65454', blue: '#4f78c8', yellow: '#e8b83f', green: '#4fae6a', navy: '#1f558f', orange: '#ee8a24', terracotta: '#c4623f' };
 
 export function beanbag(variant: string | undefined): BufFurniture {
   const m = ramp(BEANBAG[variant ?? 'red'] ?? BEANBAG.red, 0.08);
@@ -691,10 +705,17 @@ export function sink(): BufFurniture {
 
 // ------------------------------------------------------------------ recepção
 
-export function receptionDesk(seed: number): BufFurniture {
+/** Frente do balcão e faixa (brilho, base e sombra). */
+const RECEPTION_SKIN: Readonly<Record<FurnitureSkin, { front: Ramp; stripe: readonly [string, string, string] }>> = {
+  navy: { front: ramp('#0f4576', 0.06), stripe: ['#ffb04a', '#fc8901', '#c96a00'] },
+  orange: { front: ramp('#ee8a24', 0.06), stripe: ['#2f6aa6', '#0f4576', '#00396a'] },
+};
+
+export function receptionDesk(seed: number, skin?: FurnitureSkin): BufFurniture {
   const s = floorSheet(3, 1, 16);
   const b = s.buf;
-  const wood = M.oak;
+  const wood = skin ? RECEPTION_SKIN[skin].front : M.oak;
+  const stripe = skin ? RECEPTION_SKIN[skin].stripe : (['#6aa0ec', '#3f7fd8', '#2d62b3'] as const);
   const stone = ramp('#efede8', 0.04);
   // Área de trabalho (atrás) com monitor de costas e planta.
   topFace(b, 1, -10, 46, 6, M.white);
@@ -703,10 +724,10 @@ export function receptionDesk(seed: number): BufFurniture {
   foliage(b, 40.5, -16, 3.5, 3, M.leaf, seed + 1);
   // Balcão frontal com faixa de acento.
   frontFace(b, 0, -2, 48, 18, wood);
-  woodGrain(b, 1, -1, 46, 14, wood, seed, true);
-  b.rect(0, 5, 48, 3, '#3f7fd8');
-  b.hline(0, 47, 5, '#6aa0ec');
-  b.hline(0, 47, 7, '#2d62b3');
+  if (!skin) woodGrain(b, 1, -1, 46, 14, wood, seed, true);
+  b.rect(0, 5, 48, 3, stripe[1]);
+  b.hline(0, 47, 5, stripe[0]);
+  b.hline(0, 47, 7, stripe[2]);
   b.rect(0, 14, 48, 2, wood.dd);
   // Tampo (prateleira de atendimento).
   topFace(b, -1, -6, 50, 5, stone);
