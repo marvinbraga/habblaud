@@ -18,6 +18,8 @@ do meio (0.**3**.0).
   calçada portuguesa, bonde amarelo e a margem do Tejo. **Padrão** mantém o visual de sempre. A escolha fica neste
   navegador e recarrega a página; os temas de Natal e Halloween continuam por cima, e as visitas do Habblaud World
   mostram os prédios no visual original.
+- **Nome da sua empresa no topo:** um `wordmark.png` opcional em `~/.habblaud/brand/` troca o nome "Habblaud" ao lado do
+  ícone, na barra superior e na tela de abertura.
 - **Totem da entrada com a sua marca:** um `totem.png` opcional em `~/.habblaud/brand/` troca o totem "Hb" da entrada do
   prédio, como o `signage.png` já faz com a placa da recepção.
 
