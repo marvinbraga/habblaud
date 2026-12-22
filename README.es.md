@@ -478,8 +478,8 @@ En **Configuración → Apariencia → Tema de la oficina**, elige:
 - **Automático** (por defecto): sigue el calendario, en la hora local. Halloween del 1 al 31 de octubre, Navidad del 1
   de noviembre al 26 de diciembre y, el resto del año, el aspecto original.
 - **Ninguno**: siempre el aspecto original.
-- **Navidad**: guirnaldas, luces cálidas, árboles con regalos, alfombras navideñas, nieve en las ventanas y gorros en
-  los personajes.
+- **Navidad**: el nacimiento de Jesús. Un belén grande junto a la entrada (la Sagrada Familia, el ángel, el pastor y los
+  Reyes Magos) y belenes pequeños en las salas, con la estrella de Belén, velas, flores, guirnaldas, árboles y luces cálidas.
 - **Halloween**: calabazas, fantasmas decorativos, telarañas, murciélagos, luces moradas, alfombras temáticas y
   accesorios de disfraz.
 
@@ -488,7 +488,7 @@ las actividades y las animaciones de los agentes. El ciclo día/noche sigue sien
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Oficina con el tema Navidad: árboles con regalos en las esquinas de las salas, guirnaldas y luces en las paredes, alfombras rojas y personajes con gorro" /></td>
+    <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Oficina con el tema Navidad: belén con la Sagrada Familia junto a la entrada, belenes pequeños en las salas, guirnaldas y luces en las paredes y alfombras azules con estrellas" /></td>
     <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Oficina con el tema Halloween: calabazas y fantasmas en lugar de las plantas, telarañas y murciélagos en las paredes, alfombras moradas y personajes disfrazados" /></td>
   </tr>
 </table>

@@ -1489,14 +1489,7 @@ function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
   const { b, r } = dc;
   const x = HX + r.lean;
   const y = HY + r.ub + r.hd;
-  if (costume === 'santa') {
-    b.rect(x + 2, y, 9, 4, '#c93945');
-    b.rect(x + 4, y - 2, 5, 2, '#e95452');
-    b.rect(x + 9, y - 1, 3, 3, '#a82436');
-    b.rect(x + 11, y + 1, 3, 3, '#fff3d9');
-    b.rect(x + 1, y + 4, 11, 2, '#fff3d9');
-    b.hline(x + 2, x + 10, y + 5, '#ddd9cb');
-  } else if (costume === 'witch') {
+  if (costume === 'witch') {
     b.rect(x + 6, y - 2, 2, 2, '#50336f');
     b.rect(x + 5, y, 4, 2, '#69428e');
     b.rect(x + 3, y + 2, 7, 3, '#50336f');

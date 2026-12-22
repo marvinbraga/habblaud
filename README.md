@@ -464,7 +464,8 @@ In **Settings → Appearance → Office theme**, choose:
 - **Automatic** (default): follows the calendar, in local time. Halloween from October 1 to 31, Christmas from
   November 1 to December 26 and, the rest of the year, the original look.
 - **None**: always the original look.
-- **Christmas**: wreaths, warm lights, trees with presents, Christmas rugs, snow on the windows and Santa hats on the characters.
+- **Christmas**: the birth of Jesus. A large nativity scene by the entrance (the Holy Family, the angel, the shepherd and
+  the three wise men) and small ones in the rooms, with the star of Bethlehem, candles, flowers, wreaths, trees and warm lights.
 - **Halloween**: pumpkins, decorative ghosts, cobwebs, bats, purple lights, themed rugs and costume accessories.
 
 The switch is immediate and the choice is saved in this browser. The themes keep the agents' paths,
@@ -472,7 +473,7 @@ activities and animations. The day/night cycle is still a separate option.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Office with the Christmas theme: trees with presents in the corners of the rooms, wreaths and lights on the walls, red rugs and characters in Santa hats" /></td>
+    <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Office with the Christmas theme: a nativity scene with the Holy Family by the entrance, small nativity scenes in the rooms, wreaths and lights on the walls and blue rugs with stars" /></td>
     <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Office with the Halloween theme: pumpkins and ghosts in place of the plants, cobwebs and bats on the walls, purple rugs and characters in costume" /></td>
   </tr>
 </table>

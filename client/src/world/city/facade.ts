@@ -766,7 +766,7 @@ function paintTheme(ctx: Ctx, g: Ctx, m: FacadeModel, groundTop: number): void {
       // festão sobre a porta e árvore ao lado da entrada
       paintGarland(ctx, g, fw / 2 - 19, groundTop + 6, 38, on);
       drawSeasonal(ctx, 'tree', fw - 30, base + 2);
-      drawSeasonal(ctx, 'gift', fw - 52, base + 2);
+      drawSeasonal(ctx, 'nativity', 26, base + 2);
     } else {
       drawSeasonal(ctx, 'pumpkin', fw / 2 - 28, base + 2);
       drawSeasonal(ctx, 'pumpkin', fw / 2 + 28, base + 2);

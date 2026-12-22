@@ -1,7 +1,7 @@
 // A praça da cidade (Fase 5): o termômetro da meta coletiva da semana ("10 mil horas de agentes trabalhando"), a placa
 // da prefeitura ("a cidade consumiu ≈ X esta semana" e os prédios acesos), os fogos quando a meta é batida (20 s) e o
 // enfeite da semana para todos depois disso (bandeirinhas entre os postes e, da segunda meta em diante, o enfeite da
-// estação: abóboras em outubro, árvore e presentes no fim do ano). Tudo cosmético e no navegador, a partir do `city` e
+// estação: abóboras em outubro, presépio e velas no fim do ano). Tudo cosmético e no navegador, a partir do `city` e
 // do `city.fireworks` (o servidor só soma, e só com 10 prédios acesos ou mais).
 // Modelos puros (testados); o desenho é em px de mundo (as placas e os enfeites com profundidade, os fogos por cima da
 // noite) e os textos das placas em espaço de tela (nítidos, como as placas dos prédios).
@@ -480,6 +480,6 @@ export function seasonalSpots(o: Ornament): Array<{ kind: SeasonalProp; x: numbe
     [f.x - 1.2, f.y + f.h + 1.1],
     [f.x + f.w + 1.2, f.y + f.h + 1.1],
   ];
-  const kinds: SeasonalProp[] = o === 'halloween' ? ['pumpkin', 'pumpkin', 'ghost', 'pumpkin'] : o === 'christmas' ? ['tree', 'tree', 'gift', 'gift'] : ['gift', 'gift', 'gift', 'gift'];
+  const kinds: SeasonalProp[] = o === 'halloween' ? ['pumpkin', 'pumpkin', 'ghost', 'pumpkin'] : o === 'christmas' ? ['nativity', 'nativity', 'candle', 'candle'] : ['gift', 'gift', 'gift', 'gift'];
   return spots.map(([tx, ty], i) => ({ kind: kinds[i]!, x: PX(tx), y: PY(ty) }));
 }
