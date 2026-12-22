@@ -322,6 +322,20 @@ function totemSprite(): PropSprite {
   return { canvas: c, ax: 7, ay: 32 };
 }
 
+/** Maior totem aceito (px de mundo); imagens maiores são reduzidas para caber. */
+const TOTEM_MAX = { w: 20, h: 42 };
+
+/** Totem a partir da imagem da marca (assets/brand/totem.png), apoiado no mesmo ponto do original. */
+export function totemFromImage(a: { img: CanvasImageSource; w: number; h: number }): PropSprite {
+  const k = Math.min(1, TOTEM_MAX.w / a.w, TOTEM_MAX.h / a.h);
+  const w = Math.max(1, Math.round(a.w * k));
+  const h = Math.max(1, Math.round(a.h * k));
+  const [c, ctx] = makeCanvas(w, h);
+  ctx.imageSmoothingEnabled = k < 1;
+  ctx.drawImage(a.img, 0, 0, w, h);
+  return { canvas: c, ax: Math.floor(w / 2), ay: h - 2 };
+}
+
 export function propSprite(prop: ExteriorProp): PropSprite {
   const key = prop.kind === 'lamp' || prop.kind === 'bench' || prop.kind === 'totem' ? prop.kind : `${prop.kind}:${prop.seed % 7}`;
   let s = cache.get(key);

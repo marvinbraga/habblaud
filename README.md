@@ -1092,6 +1092,7 @@ Put a PNG in the `brand/` folder inside the data folder (`~/.habblaud/brand/`, o
 | --- | --- |
 | `logo.png` | Top bar and splash screen icon, favicon and app icons. Use a square image of 256×256 or larger, ideally with a transparent background. |
 | `signage.png` (optional) | Sign on the reception wall. Wide format (e.g. 64×16 in pixel art or 256×64). Without it, the sign shows `logo.png`. |
+| `totem.png` (optional) | Totem at the building entrance. Tall format, up to 20×42 in pixel art (larger images are scaled down). Without it, the Habblaud one stays. |
 
 Just reload the page, no restart needed. To go back to the Habblaud brand, delete the files. The browser caches the
 favicon on its own: if the tab keeps the old icon, open the address in a private window to check.

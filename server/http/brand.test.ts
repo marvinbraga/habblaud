@@ -60,6 +60,14 @@ describe('marca customizada (pasta de dados/brand)', () => {
     expect(await (await fetch(`${base}/assets/brand/signage@4x.png`)).text()).toBe('minha-placa');
   });
 
+  it('o totem só muda com totem.png (o logo.png não cabe nele)', async () => {
+    mkdirSync(brandDir, { recursive: true });
+    writeFileSync(join(brandDir, 'logo.png'), 'minha-logo');
+    expect(await (await fetch(`${base}/assets/brand/totem.png`)).text()).toBe('padrao');
+    writeFileSync(join(brandDir, 'totem.png'), 'meu-totem');
+    expect(await (await fetch(`${base}/assets/brand/totem.png`)).text()).toBe('meu-totem');
+  });
+
   it('não serve nada fora do mapa (nem tentativas de sair da pasta)', async () => {
     mkdirSync(brandDir, { recursive: true });
     writeFileSync(join(brandDir, 'logo.png'), 'minha-logo');

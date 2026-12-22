@@ -196,6 +196,8 @@ def build_brand(detailed: Image.Image | None, out_root: Path) -> dict:
         "markLarge": {"file": "brand/logo-mark@4x.png", "w": 128, "h": 128},
         "signage": {"file": "brand/signage.png", "w": sign.width, "h": sign.height},
         "signageLarge": {"file": "brand/signage@4x.png", "w": sign.width * 4, "h": sign.height * 4},
+        # desenhado no cliente (totemSprite, client/src/world/render/props.ts) e exportado para PNG
+        "totem": {"file": "brand/totem.png", "w": 14, "h": 34},
         "favicon16": "brand/favicon-16.png",
         "favicon32": "brand/favicon-32.png",
         "appleTouch": "brand/apple-touch-icon.png",

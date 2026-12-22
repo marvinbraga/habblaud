@@ -1,5 +1,5 @@
-// Assets opcionais gerados por IA (quadros, pôsteres e a placa da recepção).
-// GET /assets/manifest.json -> { wallArt: [{ id, kind, file, w, h, tiles, variant?, framed? }], brand: { signage?, mark? } }.
+// Assets opcionais gerados por IA (quadros, pôsteres, a placa da recepção e o totem da entrada).
+// GET /assets/manifest.json -> { wallArt: [{ id, kind, file, w, h, tiles, variant?, framed? }], brand: { signage?, mark?, totem? } }.
 // Se o manifesto não existir (ou falhar), o mundo segue só com a arte procedural.
 
 export interface WallArtAsset {
@@ -26,6 +26,7 @@ export interface WorldAssets {
   wallArt: WallArtAsset[];
   signage?: BrandAsset;
   mark?: BrandAsset;
+  totem?: BrandAsset;
 }
 
 interface ManifestFile {
@@ -36,7 +37,7 @@ interface ManifestFile {
 
 interface Manifest {
   wallArt?: (ManifestFile & { id: string; kind: string; tiles?: number; variant?: string; framed?: ManifestFile })[];
-  brand?: { signage?: ManifestFile; mark?: ManifestFile };
+  brand?: { signage?: ManifestFile; mark?: ManifestFile; totem?: ManifestFile };
 }
 
 function loadImage(file: string): Promise<HTMLImageElement | null> {
@@ -88,9 +89,9 @@ export async function loadWorldAssets(signal?: AbortSignal): Promise<WorldAssets
       const img = await loadImage(f.file);
       return img ? { img, w: img.naturalWidth, h: img.naturalHeight } : undefined;
     };
-    const [signage, mark] = await Promise.all([brand(m.brand?.signage), brand(m.brand?.mark)]);
-    if (!wallArt.length && !signage && !mark) return null;
-    return { wallArt, signage, mark };
+    const [signage, mark, totem] = await Promise.all([brand(m.brand?.signage), brand(m.brand?.mark), brand(m.brand?.totem)]);
+    if (!wallArt.length && !signage && !mark && !totem) return null;
+    return { wallArt, signage, mark, totem };
   } catch {
     return null;
   }

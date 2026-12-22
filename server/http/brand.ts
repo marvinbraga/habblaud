@@ -2,6 +2,7 @@
 //
 //   logo.png     -> ícone da barra superior e da abertura, favicons e ícones do app
 //   signage.png  -> placa da recepção (opcional; sem ele, a placa usa logo.png)
+//   totem.png    -> totem da entrada (opcional; sem ele, fica o do Habblaud)
 //
 // Só os nomes do mapa abaixo são atendidos; qualquer outro pedido segue para o cliente padrão.
 // O arquivo é lido a cada pedido (com ETag), então trocar o PNG vale no próximo recarregar da página.
@@ -24,6 +25,7 @@ export const BRAND_FILES: Readonly<Record<string, readonly string[]>> = {
   'icon-512.png': LOGO,
   'signage.png': SIGNAGE,
   'signage@4x.png': SIGNAGE,
+  'totem.png': ['totem.png'],
 };
 
 const PREFIX = '/assets/brand/';
