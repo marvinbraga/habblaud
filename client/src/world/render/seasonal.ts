@@ -1,9 +1,10 @@
+import { FURNITURE } from '../../art/api';
 import type { CharacterFrameRequest, FurnitureKind, Sprite, WallStyle } from '../../art/api';
 import { mix } from '../../art/core/color';
 import { hash32 } from '../../../../shared/hash';
 import { renderSeasonalProp, type SeasonalProp } from '../../art/seasonal';
 import type { SeasonalTheme } from '../api';
-import type { AreaLayout, WallSegment } from '../layout/types';
+import type { AreaLayout, FurniturePlacement, WallSegment } from '../layout/types';
 
 const sprites = new Map<SeasonalProp, Sprite>();
 function prop(kind: SeasonalProp): Sprite {
@@ -20,7 +21,6 @@ function prop(kind: SeasonalProp): Sprite {
 }
 
 export function seasonalCostume(theme: SeasonalTheme, seed: number): CharacterFrameRequest['costume'] {
-  if (theme === 'christmas') return 'santa';
   if (theme === 'halloween') return (['witch', 'pumpkin', 'vampire'] as const)[(seed >>> 0) % 3];
   return undefined;
 }
@@ -29,16 +29,38 @@ export function seasonalCostume(theme: SeasonalTheme, seed: number): CharacterFr
 export function seasonalFurniture(theme: SeasonalTheme, kind: FurnitureKind, area: AreaLayout, seed: number): Sprite | null {
   if (theme === 'none' || area.kind === 'restroom') return null;
   if (kind === 'plant_tall') {
-    const first = area.furniture.find((f) => f.kind === 'plant_tall');
-    if (!first || hash32(first.id) !== seed) return null;
-    return prop(theme === 'christmas' ? 'tree' : seed % 3 === 0 ? 'ghost' : 'pumpkin');
+    const spot = theme === 'christmas' ? nativitySpot(area) : area.furniture.find((f) => f.kind === 'plant_tall');
+    if (!spot || hash32(spot.id) !== seed) return null;
   }
-  if (kind === 'plant_small') return prop(theme === 'christmas' ? 'gift' : 'pumpkin');
+  const k = seasonalPropKind(theme, kind, area, seed);
+  return k && prop(k);
+}
+
+/** O vaso alto com menos móveis na frente (até 2 tiles ao sul): nada deve tapar o Menino Jesus. Empate: o primeiro. */
+export function nativitySpot(area: AreaLayout): FurniturePlacement | undefined {
+  let best: FurniturePlacement | undefined;
+  let least = Infinity;
+  for (const p of area.furniture) {
+    if (p.kind !== 'plant_tall') continue;
+    const n = area.furniture.filter((f) => f.ty > p.ty && f.ty <= p.ty + 2 && f.tx <= p.tx + 1 && f.tx + FURNITURE[f.kind].footprint.w > p.tx - 1).length;
+    if (n < least) [best, least] = [p, n];
+  }
+  return best;
+}
+
+/** Enfeite que entra no lugar de um vaso. No Natal: presépio (na copa e no corredor, a árvore), velas e flores. */
+export function seasonalPropKind(theme: SeasonalTheme, kind: FurnitureKind, area: AreaLayout, seed: number): SeasonalProp | null {
+  if (theme === 'none') return null;
+  if (kind === 'plant_tall') {
+    if (theme === 'christmas') return area.kind === 'cafe' || area.kind === 'corridor' ? 'tree' : 'nativity';
+    return seed % 3 === 0 ? 'ghost' : 'pumpkin';
+  }
+  if (kind === 'plant_small') return theme === 'halloween' ? 'pumpkin' : seed % 2 === 0 ? 'candle' : 'poinsettia';
   return null;
 }
 
 export function seasonalRugColor(theme: SeasonalTheme, original: string): string {
-  return theme === 'christmas' ? '#a93649' : theme === 'halloween' ? '#60416f' : original;
+  return theme === 'christmas' ? '#2c4a7c' : theme === 'halloween' ? '#60416f' : original;
 }
 
 export function seasonalWallStyle(theme: SeasonalTheme, original: WallStyle): WallStyle {
@@ -180,5 +202,13 @@ export function drawSeasonalWindow(ctx: CanvasRenderingContext2D, theme: Seasona
     const y = (Math.floor(now / 180) + i * 11) % Math.max(1, Math.floor(glass.h));
     ctx.fillRect(Math.floor(glass.x + x), Math.floor(glass.y + y), 1, 1);
   }
+  // a estrela de Belém no céu
+  const sx = Math.round(glass.x + glass.w * 0.3), sy = Math.round(glass.y + 5);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#ffd66b';
+  ctx.fillRect(sx - 3, sy, 7, 1);
+  ctx.fillRect(sx, sy - 3, 1, 8);
+  ctx.fillStyle = '#fff1b8';
+  ctx.fillRect(sx - 1, sy - 1, 3, 3);
   ctx.restore();
 }

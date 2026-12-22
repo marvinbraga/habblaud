@@ -25,6 +25,13 @@ do meio (0.**3**.0).
 - **Totem da entrada com a sua marca:** um `totem.png` opcional em `~/.habblaud/brand/` troca o totem "Hb" da entrada do
   prédio, como o `signage.png` já faz com a placa da recepção.
 
+### Alterado
+
+- **O Natal agora é o nascimento de Jesus.** O tema ganhou um presépio grande ao lado da entrada (Jesus na manjedoura, Maria,
+  José, o anjo, o pastor, os três reis magos, o boi, o jumento e as ovelhas), iluminado à noite, e presépios pequenos nas
+  salas, com a estrela de Belém, velas e flores. Saíram os gorros dos personagens e os presentes, e os tapetes passaram de
+  vermelho a azul-noite com estrelas douradas.
+
 ## [1.0.12] - 2026-12-21
 
 ### Adicionado

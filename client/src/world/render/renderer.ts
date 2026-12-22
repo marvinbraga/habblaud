@@ -8,6 +8,7 @@ import type { Camera } from '../camera';
 import { BUILDING_H, COL_W, coreCols, CORRIDOR_Y, FOOT_DY, type Ambience } from '../constants';
 import { ENTRANCE_ROW } from '../layout/corridor';
 import { lisbonShell } from '../layout/exterior-lisbon';
+import { withNativity } from '../layout/nativity';
 import { layoutExterior, slotShell, type ExteriorLayout, type SlotShell } from '../layout/exterior';
 import { slotAt } from '../layout/geometry';
 import type { ExteriorProp } from '../layout/types';
@@ -180,7 +181,8 @@ export class Renderer {
 
   private makeExterior(cols: number): ExteriorLayout {
     this.lisbon = this.ambience === 'lisbon' ? new LisbonExteriorView(this.art, cols) : null;
-    return this.lisbon ? this.lisbon.ext : layoutExterior(cols);
+    const ext = this.lisbon ? this.lisbon.ext : layoutExterior(cols);
+    return this.theme === 'christmas' ? withNativity(ext) : ext;
   }
 
   /** Sprite de um prop: o de Lisboa, quando há, ou o original. */

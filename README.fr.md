@@ -481,7 +481,8 @@ Dans **Réglages → Apparence → Thème du bureau**, choisissez :
 - **Automatique** (par défaut) : suit le calendrier, à l'heure locale. Halloween du 1er au 31 octobre, Noël du
   1er novembre au 26 décembre et, le reste de l'année, l'apparence d'origine.
 - **Aucun** : toujours l'apparence d'origine.
-- **Noël** : guirlandes, lumières chaudes, sapins avec des cadeaux, tapis de Noël, neige aux fenêtres et bonnets sur les personnages.
+- **Noël** : la naissance de Jésus. Une grande crèche près de l'entrée (la Sainte Famille, l'ange, le berger et les rois
+  mages) et de petites crèches dans les salles, avec l'étoile de Bethléem, des bougies, des fleurs, des guirlandes, des sapins et des lumières chaudes.
 - **Halloween** : citrouilles, fantômes décoratifs, toiles d'araignée, chauves-souris, lumières violettes, tapis thématiques et accessoires de déguisement.
 
 Le changement est immédiat et le choix est enregistré dans ce navigateur. Les thèmes conservent les trajets,
@@ -489,7 +490,7 @@ les activités et les animations des agents. Le cycle jour/nuit reste une option
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Le bureau avec le thème Noël : sapins avec des cadeaux dans les coins des salles, guirlandes et lumières aux murs, tapis rouges et personnages en bonnet" /></td>
+    <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Le bureau avec le thème Noël : crèche avec la Sainte Famille près de l'entrée, petites crèches dans les salles, guirlandes et lumières aux murs et tapis bleus étoilés" /></td>
     <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Le bureau avec le thème Halloween : citrouilles et fantômes à la place des plantes, toiles d'araignée et chauves-souris aux murs, tapis violets et personnages déguisés" /></td>
   </tr>
 </table>
