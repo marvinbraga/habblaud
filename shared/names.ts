@@ -1,6 +1,11 @@
 import { nameKey, parseCharacterName } from './appearance';
 import { hash32 } from './hash';
 
+export function isPooledName(name: string): boolean {
+  const key = nameKey(name);
+  return NAME_POOL.some((p) => nameKey(p.name) === key);
+}
+
 export interface PersonName {
   name: string;
   look: 'f' | 'm';

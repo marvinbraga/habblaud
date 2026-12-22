@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nameKey } from '../../shared/appearance';
+import { founderByName } from '../../shared/founders';
 import { NAME_POOL, nameFromType } from '../../shared/names';
 import { setQuiet } from '../log';
 import { subagentTypeOf } from '../sources/subagents';
@@ -68,6 +69,19 @@ describe('sala de quem lançou (launchedBy)', () => {
   });
 });
 
+describe('fundadores da ZNTECH', () => {
+  it('os primeiros agentes principais recebem os cinco fundadores, em ordem', () => {
+    const { office } = makeOffice();
+    for (let i = 2; i <= 6; i++) {
+      office.addMain({ id: `acc:${i}`, account: 'acc', sessionId: `s${i}`, cwd: `/p/${i}`, role: 'x', startedAt: 1_000_000, status: 'working' });
+    }
+    expect(['acc:1', 'acc:2', 'acc:3', 'acc:4', 'acc:5'].map((id) => office.get(id)!.name)).toEqual([
+      'Emerson', 'Kasem', 'Marcelo', 'Marcus', 'Victor',
+    ]);
+    expect(office.get('acc:6')!.name).not.toBe('Emerson');
+  });
+});
+
 describe('nome do subagente a partir do tipo', () => {
   it('o tipo vira o nome do personagem', () => {
     const { addSub, nameOf } = makeOffice();
@@ -88,7 +102,7 @@ describe('nome do subagente a partir do tipo', () => {
   it('o nome do tipo não rouba um nome já em uso no escritório', () => {
     const { office, addSub, nameOf } = makeOffice();
     const taken = nameOf('acc:1');
-    expect(inPool(taken)).toBe(true);
+    expect(inPool(taken) || founderByName(taken)).toBeTruthy();
     addSub('s1:a', taken.toLowerCase());
     expect(nameOf('s1:a')).toBe(`${taken} 2`);
     expect(office.get('acc:1')!.name).toBe(taken);

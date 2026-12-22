@@ -4,7 +4,8 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseAppearanceParts, parseCharacterName, parseSeed, type AppearanceParts } from '../../shared/appearance';
-import { pickName, type PersonName } from '../../shared/names';
+import { founderByName, nextFounder } from '../../shared/founders';
+import { isPooledName, pickName, type PersonName } from '../../shared/names';
 import { errMsg, log } from '../log';
 import { tr } from '../../shared/i18n';
 import { normalizeCwd } from './rooms';
@@ -110,6 +111,38 @@ export class NameStore {
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') log.warn(tr('names.json ilegível ({0}); começando do zero.', [errMsg(err)]));
     }
+  }
+
+  /**
+   * Nome de um agente principal: um fundador da ZNTECH ainda livre entra na frente do sorteio.
+   * Nome já guardado que é de fundador, ou que não veio do pool (escolhido no editor), permanece.
+   */
+  assignMain(key: string, used: ReadonlySet<string>): PersonName {
+    const stored = this.names.get(key);
+    if (stored && !used.has(stored.name)) {
+      const founder = founderByName(stored.name);
+      if (founder) {
+        stored.look = founder.look;
+        stored.at = this.now();
+        this.scheduleFlush();
+        return { name: founder.name, look: founder.look };
+      }
+      if (!isPooledName(stored.name)) {
+        stored.at = this.now();
+        this.scheduleFlush();
+        return { name: stored.name, look: stored.look };
+      }
+    }
+    const founder = nextFounder(used);
+    if (founder) {
+      this.remember(
+        key,
+        { name: founder.name, look: founder.look },
+        stored?.seed !== undefined ? { seed: stored.seed, parts: stored.parts } : undefined,
+      );
+      return { name: founder.name, look: founder.look };
+    }
+    return this.assign(key, used);
   }
 
   /** Nome de `key`: o persistido, se não colidir com `used`; senão um novo do pool. */

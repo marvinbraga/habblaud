@@ -93,6 +93,14 @@ export interface Appearance {
   facialHair?: 'none' | 'stubble' | 'beard' | 'mustache' | 'goatee';
   /** (Opcional, aditivo) Parte de baixo da roupa. Ausente = calça. */
   bottomStyle?: 'pants' | 'shorts' | 'skirt';
+  /** Altura do fundador. Ausente = o corpo padrão. */
+  buildHeight?: 'short' | 'mid' | 'tall';
+  /** Largura do fundador. Ausente = o corpo padrão. */
+  buildWeight?: 'mid' | 'heavy';
+  /** Cor da barba quando ela não segue o cabelo. */
+  beard?: string;
+  /** Marca no peito. `zntech` = Z dourado da ZNTECH. */
+  badge?: 'zntech';
 }
 
 export interface Rect {
@@ -383,5 +391,5 @@ export interface ArtModule {
    */
   footballLance?(t: number, seed: number): { lance: number; progress: number; right: boolean; period: number; goalAt: number };
   /** Avatar (cabeça + ombros) ampliado para a UI. `parts`: peças do personagem editado (ver AgentInfo.parts). */
-  avatarCanvas(seed: number, opts?: { look?: 'f' | 'm'; sub?: boolean; scale?: number; parts?: AppearanceParts }): HTMLCanvasElement;
+  avatarCanvas(seed: number, opts?: { look?: 'f' | 'm'; sub?: boolean; scale?: number; parts?: AppearanceParts; name?: string; custom?: boolean }): HTMLCanvasElement;
 }

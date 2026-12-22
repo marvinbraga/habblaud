@@ -349,7 +349,7 @@ export class Office {
     const chosen = this.roomCharacter(roomId, p.id, p.sessionId);
     // A mesma sessão retomada noutro processo (ex.: "Assumir aqui") mantém o nome, mesmo com o processo antigo
     // ainda saindo do escritório.
-    const person = chosen ?? this.deps.names.assign(p.sessionId, this.takenNames(undefined, p.sessionId));
+    const person = chosen ?? this.deps.names.assignMain(p.sessionId, this.takenNames(undefined, p.sessionId));
     // A aparência também é da sessão (e não do processo): reaberta com --resume, a conversa volta com o mesmo visual.
     const saved = chosen ? undefined : this.deps.names.appearance(p.sessionId);
     const info: AgentInfo = {
@@ -966,7 +966,7 @@ export class Office {
     if (info.custom) {
       // O personagem salvo também ficou na sessão: esquece para o sorteio valer de novo.
       this.deps.names.forget(info.sessionId);
-      const person = this.deps.names.assign(info.sessionId, this.takenNames(id));
+      const person = this.deps.names.assignMain(info.sessionId, this.takenNames(id));
       info.name = person.name;
       info.look = person.look;
       info.seed = hash32(id);

@@ -1,6 +1,7 @@
 // Renderização procedural dos personagens chibi (puro: desenha num PixelBuf).
 // Folha de 24x34 px com âncora (12, 31) no centro dos pés. Em pé: cabelo a partir de y≈5,
 // cabeça y 7–17, tronco 18–23, calça 24–28, sapatos 29–30. Sentado: tronco/cabeça 4px abaixo.
+import { ZNTECH_MARK } from '../../../../shared/founders';
 import { drawJuninoHat } from '../saojoao';
 import type { Appearance, CharacterFrameRequest, HeldItem, Pose } from '../api';
 import { luminance, mix, ramp, shade, type Ramp } from '../core/color';
@@ -691,8 +692,9 @@ function drawFacialHair(dc: Dc): void {
   const { b, p, r } = dc;
   const ox = HX + r.lean;
   const oy = HY + r.ub + r.hd;
-  const c = style === 'stubble' ? p.stubble : p.hair.base;
-  const cd = style === 'stubble' ? shade(p.stubble, -0.04) : p.hair.dk;
+  const beard = dc.a.beard;
+  const c = style === 'stubble' ? p.stubble : (beard ?? p.hair.base);
+  const cd = style === 'stubble' ? shade(p.stubble, -0.04) : beard ? shade(beard, -0.28) : p.hair.dk;
   const put = (cx: number, cy: number, col = c) => b.set(ox + cx, oy + cy, col);
   if (r.view === 'down') {
     if (style === 'beard' || style === 'stubble') {
@@ -1107,6 +1109,7 @@ function drawTorso(dc: Dc): void {
         b.set(9 + lx, y + 2, ac.base);
         break;
     }
+    drawZntech(dc);
     drawLanyard(dc);
     return;
   }
@@ -1204,7 +1207,28 @@ function drawTorso(dc: Dc): void {
       } else b.rect(9, y, 6, 1, ac.base);
       break;
   }
+  drawZntech(dc);
   drawLanyard(dc);
+}
+
+/** Z dourado no peito da camisa da ZNTECH. De costas a marca não aparece. */
+function drawZntech(dc: Dc): void {
+  if (dc.a.badge !== 'zntech' || dc.r.view === 'up') return;
+  const { b, r } = dc;
+  const y = 18 + r.ub;
+  const ink = '#fff6d8';
+  if (r.view === 'side') {
+    b.set(10 + r.lean, y + 2, ZNTECH_MARK);
+    b.set(11 + r.lean, y + 3, ink);
+    b.set(9 + r.lean, y + 4, ZNTECH_MARK);
+    return;
+  }
+  const x0 = 10;
+  const y0 = y + 2;
+  for (const dx of [0, 1, 2, 3]) b.set(x0 + dx, y0, ZNTECH_MARK);
+  b.set(x0 + 2, y0 + 1, ink);
+  b.set(x0 + 1, y0 + 1, ZNTECH_MARK);
+  for (const dx of [0, 1, 2, 3]) b.set(x0 + dx, y0 + 2, ZNTECH_MARK);
 }
 
 function drawLanyard(dc: Dc): void {
@@ -1493,6 +1517,67 @@ function drawCostume(dc: Dc, costume: CharacterFrameRequest['costume']): void {
   drawJuninoHat(b, costume, x, y);
 }
 
+function rowBytes(b: PixelBuf, y: number): number {
+  return y * b.w * 4;
+}
+
+function rowHasInk(data: Uint8ClampedArray, b: PixelBuf, y: number): boolean {
+  const start = rowBytes(b, y);
+  for (let i = start + 3; i < start + b.w * 4; i += 4) if (data[i] > 0) return true;
+  return false;
+}
+
+/** Desce ou sobe a cabeça e o tronco, deixando os sapatos no chão. `dy` positivo encurta. */
+function shiftAboveFeet(b: PixelBuf, dy: number): void {
+  let foot = b.h - 1;
+  while (foot > 8 && !rowHasInk(b.data, b, foot)) foot--;
+  const keep = Math.max(8, foot - 2);
+  const row = b.w * 4;
+  const next = new Uint8ClampedArray(b.data);
+  for (let y = 0; y < keep; y++) next.fill(0, y * row, (y + 1) * row);
+  for (let y = 0; y < keep; y++) {
+    const ny = y + dy;
+    if (ny < 0 || ny >= keep + 2) continue;
+    next.set(b.data.subarray(y * row, (y + 1) * row), ny * row);
+  }
+  b.data.set(next);
+}
+
+/** Engrossa o corpo um pixel para cada lado, acima dos sapatos. */
+function widenAboveFeet(b: PixelBuf): void {
+  let foot = b.h - 1;
+  while (foot > 8 && !rowHasInk(b.data, b, foot)) foot--;
+  const stop = Math.max(8, foot - 2);
+  for (let y = 0; y <= stop; y++) {
+    let left = -1;
+    let right = -1;
+    for (let x = 0; x < b.w; x++) {
+      if (b.data[(y * b.w + x) * 4 + 3] > 10) {
+        if (left < 0) left = x;
+        right = x;
+      }
+    }
+    if (left < 0 || right - left < 3) continue;
+    if (left > 0) copyPixel(b, left, y, left - 1, y);
+    if (right < b.w - 1) copyPixel(b, right, y, right + 1, y);
+  }
+}
+
+function copyPixel(b: PixelBuf, sx: number, sy: number, dx: number, dy: number): void {
+  const from = (sy * b.w + sx) * 4;
+  const to = (dy * b.w + dx) * 4;
+  b.data[to] = b.data[from];
+  b.data[to + 1] = b.data[from + 1];
+  b.data[to + 2] = b.data[from + 2];
+  b.data[to + 3] = b.data[from + 3];
+}
+
+function applyBuild(b: PixelBuf, a: Appearance): void {
+  if (a.buildHeight === 'short') shiftAboveFeet(b, 2);
+  else if (a.buildHeight === 'tall') shiftAboveFeet(b, -1);
+  if (a.buildWeight === 'heavy') widenAboveFeet(b);
+}
+
 export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   if (req.dir === 'right') {
     const left = renderCharacter({ ...req, dir: 'left' });
@@ -1590,6 +1675,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     b.set(kx + 1 + r.lean, ky + r.ub, POPCORN_PAL.y);
   }
 
+  applyBuild(b, a);
   b.outline();
   if (!r.seated) b.shadow(CHAR_AX, CHAR_AY - 0.5, 6, 2, '#1c2034', 0.2);
   return { buf: b, ax: CHAR_AX, ay: CHAR_AY };

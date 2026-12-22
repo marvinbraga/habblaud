@@ -12,6 +12,7 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Fundadores da ZNTECH no escritório.** Os primeiros agentes sem nome escolhido no editor passam a ser Emerson, Kasem, Marcelo, Marcus e Victor, cada um com o cabelo, a pele e o corpo descritos para ele. Os cinco usam a camisa azul-marinho com o Z dourado da ZNTECH. Um nome salvo no editor continua como está.
 - **Ambiente Lisboa.** Em **Configurações › Aparência › Ambiente**, escolha **Lisboa** para ver o escritório com as cores
   da cidade: dez paletas para as salas (de azulejo e terracota a amarelo-bonde e jacarandá), mesas, cadeiras, sofás e
   poltronas em azul-marinho e laranja, copa e banheiros com azulejos azuis e brancos e, do lado de fora, casario,

@@ -46,6 +46,14 @@ export interface SeedAppearance {
   look: 'f' | 'm';
   facialHair?: FacialHair;
   bottomStyle?: BottomStyle;
+  /** Altura do fundador (só o escritório local). Ausente = o corpo padrão. */
+  buildHeight?: 'short' | 'mid' | 'tall';
+  /** Largura do fundador (só o escritório local). Ausente = o corpo padrão. */
+  buildWeight?: 'mid' | 'heavy';
+  /** Cor da barba quando ela não segue o cabelo. */
+  beard?: string;
+  /** Marca no peito. `zntech` = Z dourado da ZNTECH. */
+  badge?: 'zntech';
 }
 
 export const SKINS = ['#ffe2cc', '#f6cfb0', '#eab894', '#d69f78', '#bd8560', '#9a6444', '#7a4a31', '#5a3623'] as const;
