@@ -79,6 +79,16 @@ describe('marca customizada (pasta de dados/brand)', () => {
     expect(await r.text()).toBe('meu-nome');
   });
 
+  it('o título da aba usa name.txt, como texto; sem ele, resposta vazia', async () => {
+    mkdirSync(brandDir, { recursive: true });
+    const url = `${base}/assets/brand/name.txt`;
+    expect((await fetch(url)).status).toBe(204);
+    writeFileSync(join(brandDir, 'name.txt'), 'ACME');
+    const r = await fetch(url);
+    expect(r.headers.get('content-type')).toMatch(/^text\/plain/);
+    expect(await r.text()).toBe('ACME');
+  });
+
   it('não serve nada fora do mapa (nem tentativas de sair da pasta)', async () => {
     mkdirSync(brandDir, { recursive: true });
     writeFileSync(join(brandDir, 'logo.png'), 'minha-logo');

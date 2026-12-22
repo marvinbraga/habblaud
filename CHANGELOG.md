@@ -20,6 +20,8 @@ do meio (0.**3**.0).
   mostram os prédios no visual original.
 - **Nome da sua empresa no topo:** um `wordmark.png` opcional em `~/.habblaud/brand/` troca o nome "Habblaud" ao lado do
   ícone, na barra superior e na tela de abertura.
+- **Nome da sua empresa na aba do navegador:** um `name.txt` opcional em `~/.habblaud/brand/` troca o "Habblaud" do título
+  da aba.
 - **Totem da entrada com a sua marca:** um `totem.png` opcional em `~/.habblaud/brand/` troca o totem "Hb" da entrada do
   prédio, como o `signage.png` já faz com a placa da recepção.
 

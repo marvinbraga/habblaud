@@ -1,18 +1,20 @@
-// Marca customizada: PNGs em <pasta de dados>/brand/ substituem os do Habblaud sem recompilar.
+// Marca customizada: arquivos em <pasta de dados>/brand/ substituem os do Habblaud sem recompilar.
 //
 //   logo.png     -> ícone da barra superior e da abertura, favicons e ícones do app
 //   signage.png  -> placa da recepção (opcional; sem ele, a placa usa logo.png)
 //   wordmark.png -> nome ao lado do ícone, no topo e na abertura (opcional; sem ele, "Habblaud")
+//   name.txt     -> nome no título da aba (opcional; sem ele, "Habblaud")
 //   totem.png    -> totem da entrada (opcional; sem ele, fica o do Habblaud)
 //
 // Só os nomes do mapa abaixo são atendidos; qualquer outro pedido segue para o cliente padrão.
-// O arquivo é lido a cada pedido (com ETag), então trocar o PNG vale no próximo recarregar da página.
+// O arquivo é lido a cada pedido (com ETag), então trocar o arquivo vale no próximo recarregar da página.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { fileStat, REVALIDATE, sendFile } from './static';
 
 const LOGO = ['logo.png'];
 const WORDMARK = 'wordmark.png';
+const NAME = 'name.txt';
 const SIGNAGE = ['signage.png', 'logo.png'];
 
 /** Arquivo pedido em /assets/brand/ -> arquivos da pasta de marca, em ordem de preferência. */
@@ -29,6 +31,7 @@ export const BRAND_FILES: Readonly<Record<string, readonly string[]>> = {
   'signage@4x.png': SIGNAGE,
   'totem.png': ['totem.png'],
   [WORDMARK]: [WORDMARK],
+  [NAME]: [NAME],
 };
 
 const PREFIX = '/assets/brand/';
@@ -49,8 +52,8 @@ export function createBrandHandler(dataDir: string): (req: IncomingMessage, res:
         return true;
       }
     }
-    // Não há arquivo padrão (o nome é desenhado na página): resposta vazia, em vez de um 404 no console.
-    if (pathname === PREFIX + WORDMARK) {
+    // Não há arquivo padrão (a página já sabe o nome): resposta vazia, em vez de um 404 no console.
+    if (pathname === PREFIX + WORDMARK || pathname === PREFIX + NAME) {
       res.writeHead(204, { 'Cache-Control': REVALIDATE });
       res.end();
       return true;

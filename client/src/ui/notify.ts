@@ -3,11 +3,10 @@
 // aba quando há agentes esperando você.
 import type { Notice } from '../../../shared/types';
 import type { SoundBoard } from '../audio/board';
+import { DEFAULT_NAME, loadBrandName } from './brand-name';
 import type { UiComponent, UiContext } from './context';
 import { computeCounters } from './model';
 import { tr } from '../../../shared/i18n';
-
-const BASE_TITLE = 'Habblaud';
 
 export type NotificationState = 'unsupported' | 'default' | 'granted' | 'denied';
 
@@ -18,12 +17,18 @@ export function notificationState(): NotificationState {
 
 export class Notifier implements UiComponent {
   private lastTitle = '';
+  /** Nome no título da aba (o da marca, quando há name.txt). */
+  private name = DEFAULT_NAME;
 
   constructor(
     private ctx: UiContext,
     private sounds: SoundBoard,
   ) {
     ctx.store.on('notice', (n) => this.onNotice(n));
+    void loadBrandName().then((name) => {
+      this.name = name;
+      this.render();
+    });
   }
 
   /** Pede permissão de notificação ao ligar a opção. Devolve o estado final. */
@@ -40,7 +45,7 @@ export class Notifier implements UiComponent {
   render(): void {
     // Ao vivo, mesmo durante o timelapse: o título da aba avisa quem precisa de você agora.
     const waiting = computeCounters(this.ctx.store.liveSnapshot).waiting;
-    const title = waiting > 0 ? `(${waiting}) ${BASE_TITLE}` : BASE_TITLE;
+    const title = waiting > 0 ? `(${waiting}) ${this.name}` : this.name;
     if (title !== this.lastTitle) {
       this.lastTitle = title;
       document.title = title;
