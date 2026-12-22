@@ -1104,6 +1104,7 @@ Coloque um PNG na pasta `brand/` dentro da pasta de dados (`~/.habblaud/brand/`,
 | --- | --- |
 | `logo.png` | Ícone da barra superior e da tela de abertura, favicon e ícones do app. Use uma imagem quadrada de 256×256 ou maior, de preferência com fundo transparente. |
 | `signage.png` (opcional) | Placa na parede da recepção. Formato largo (ex.: 64×16 em pixel art ou 256×64). Sem ele, a placa mostra o `logo.png`. |
+| `totem.png` (opcional) | Totem na entrada do prédio. Formato alto, até 20×42 em pixel art (imagens maiores são reduzidas). Sem ele, fica o do Habblaud. |
 
 Basta recarregar a página, sem reiniciar. Para voltar à marca do Habblaud, apague os arquivos. O navegador guarda o
 favicon por conta própria: se a aba continuar com o ícone antigo, abra o endereço numa aba anônima para conferir.

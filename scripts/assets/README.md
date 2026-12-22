@@ -118,6 +118,7 @@ Decisão:
 | `brand/favicon-16.png`, `favicon-32.png` | 16, 32 | transparentes |
 | `brand/apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | 180, 192, 512 | céu de entardecer em faixas + calçada; 512 usa o prédio detalhado |
 | `brand/signage.png` / `@4x` | 64x16 / 256x64 | placa da recepção |
+| `brand/totem.png` | 14x34 | totem da entrada (o mesmo desenho de `totemSprite` no cliente) |
 | `illustrations/empty-office.png` | 960x540 | 480x270 nativo, x2 NEAREST, 32 cores |
 | `art/painting-*.png` (8) | 26x16 | só a tela (sem moldura), para `rects.art` do sprite `painting` |
 | `art/painting-wide-*.png` (3) | 58x24 | lounge |
@@ -136,6 +137,7 @@ Decisão:
     "markDetailed": { "file": "brand/logo-detailed.png", "w": 78, "h": 86 },   // extra
     "signage": { "file": "brand/signage.png", "w": 64, "h": 16 },
     "signageLarge": { "file": "brand/signage@4x.png", "w": 256, "h": 64 },    // extra
+    "totem": { "file": "brand/totem.png", "w": 14, "h": 34 },
     "favicon16": "brand/favicon-16.png", "favicon32": "brand/favicon-32.png",
     "appleTouch": "brand/apple-touch-icon.png", "icon192": "brand/icon-192.png", "icon512": "brand/icon-512.png"
   },

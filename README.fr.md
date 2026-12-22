@@ -1130,6 +1130,7 @@ Mettez un PNG dans le dossier `brand/` du dossier de données (`~/.habblaud/bran
 | --- | --- |
 | `logo.png` | Icône de la barre du haut et de l'écran d'ouverture, favicon et icônes de l'app. Utilisez une image carrée de 256×256 ou plus, de préférence sur fond transparent. |
 | `signage.png` (facultatif) | Enseigne au mur de l'accueil. Format large (ex. 64×16 en pixel art ou 256×64). Sans lui, l'enseigne affiche `logo.png`. |
+| `totem.png` (facultatif) | Totem à l'entrée du bâtiment. Format haut, jusqu'à 20×42 en pixel art (les images plus grandes sont réduites). Sans lui, celui de Habblaud reste. |
 
 Il suffit de recharger la page, sans redémarrer. Pour revenir à la marque Habblaud, supprimez les fichiers. Le
 navigateur garde le favicon en cache : si l'onglet garde l'ancienne icône, ouvrez l'adresse en navigation privée.

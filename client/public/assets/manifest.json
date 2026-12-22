@@ -21,6 +21,11 @@
       "w": 256,
       "h": 64
     },
+    "totem": {
+      "file": "brand/totem.png",
+      "w": 14,
+      "h": 34
+    },
     "favicon16": "brand/favicon-16.png",
     "favicon32": "brand/favicon-32.png",
     "appleTouch": "brand/apple-touch-icon.png",

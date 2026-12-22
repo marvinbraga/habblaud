@@ -26,7 +26,7 @@ import { LISBON_CLEAR, LISBON_VIGNETTE, LisbonExteriorView } from './lisbon-exte
 import { lisbonPropSprite, tramSprite } from './lisbon-props';
 import { Particles } from './particles';
 import { CAR_DIMS } from './traffic';
-import { carLamps, carSprite, entranceDoorSprite, propSprite, shadowSprite, WHEEL_FRAMES, type PropSprite } from './props';
+import { carLamps, carSprite, entranceDoorSprite, propSprite, shadowSprite, totemFromImage, WHEEL_FRAMES, type PropSprite } from './props';
 import { countBadge, fallbackIcon } from './shell-sprites';
 import { decorateElevator, drawSeasonalLights, drawSeasonalWindow, seasonalCostume, seasonalFurniture } from './seasonal';
 import { buildAreaVis, furnitureSprites, opaqueBounds, paintShell, toWallVis, WALL_MARGIN, wallItemOrigin, wallSprites, type AreaVis, type FurnVis, type WallVis } from './scene';
@@ -175,6 +175,9 @@ export class Renderer {
     this.lighting = new Lighting(art, sim);
   }
 
+  /** Totem da entrada vindo da marca (null = o desenhado em props.ts). */
+  private totem: PropSprite | null = null;
+
   private makeExterior(cols: number): ExteriorLayout {
     this.lisbon = this.ambience === 'lisbon' ? new LisbonExteriorView(this.art, cols) : null;
     return this.lisbon ? this.lisbon.ext : layoutExterior(cols);
@@ -182,6 +185,7 @@ export class Renderer {
 
   /** Sprite de um prop: o de Lisboa, quando há, ou o original. */
   private propSpriteOf(p: ExteriorProp): PropSprite {
+    if (p.kind === 'totem' && this.totem) return this.totem;
     return (this.lisbon && lisbonPropSprite(p)) || propSprite(p);
   }
 
@@ -194,6 +198,7 @@ export class Renderer {
 
   setAssets(a: WorldAssets | null): void {
     this.assets = a;
+    this.totem = a?.totem ? totemFromImage(a.totem) : null;
     this.assetsVersion++;
   }
 
