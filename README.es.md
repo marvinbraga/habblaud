@@ -1114,6 +1114,7 @@ Pon un PNG en la carpeta `brand/` dentro de la carpeta de datos (`~/.habblaud/br
 | `logo.png` | Icono de la barra superior y de la pantalla de inicio, favicon e iconos de la app. Usa una imagen cuadrada de 256×256 o más, mejor con fondo transparente. |
 | `signage.png` (opcional) | Letrero en la pared de la recepción. Formato ancho (p. ej. 64×16 en pixel art o 256×64). Sin él, el letrero muestra `logo.png`. |
 | `wordmark.png` (opcional) | Nombre junto al icono, en la barra superior y en la pantalla de inicio. Formato ancho, con fondo transparente (p. ej. 45×8 en pixel art o 480×96). Sin él, queda "Habblaud". |
+| `name.txt` (opcional) | Nombre en el título de la pestaña del navegador: un archivo de texto con el nombre en la primera línea (hasta 40 caracteres). Sin él, queda "Habblaud". |
 | `totem.png` (opcional) | Tótem en la entrada del edificio. Formato alto, hasta 20×42 en pixel art (las imágenes más grandes se reducen). Sin él, queda el de Habblaud. |
 
 Basta con recargar la página, sin reiniciar. Para volver a la marca de Habblaud, borra los archivos. El navegador
@@ -1126,7 +1127,7 @@ docker compose exec habblaud mkdir -p /data/brand
 docker compose cp ./logo.png habblaud:/data/brand/logo.png
 ```
 
-El título de la pestaña y la imagen de vista previa del enlace siguen siendo los del proyecto.
+La imagen de vista previa del enlace sigue siendo la del proyecto.
 
 
 ## Cómo funciona
