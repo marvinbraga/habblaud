@@ -1092,6 +1092,7 @@ Put a PNG in the `brand/` folder inside the data folder (`~/.habblaud/brand/`, o
 | --- | --- |
 | `logo.png` | Top bar and splash screen icon, favicon and app icons. Use a square image of 256×256 or larger, ideally with a transparent background. |
 | `signage.png` (optional) | Sign on the reception wall. Wide format (e.g. 64×16 in pixel art or 256×64). Without it, the sign shows `logo.png`. |
+| `wordmark.png` (optional) | Name next to the icon, in the top bar and on the splash screen. Wide format with a transparent background (e.g. 45×8 in pixel art or 480×96). Without it, "Habblaud" stays. |
 | `totem.png` (optional) | Totem at the building entrance. Tall format, up to 20×42 in pixel art (larger images are scaled down). Without it, the Habblaud one stays. |
 
 Just reload the page, no restart needed. To go back to the Habblaud brand, delete the files. The browser caches the
@@ -1104,7 +1105,7 @@ docker compose exec habblaud mkdir -p /data/brand
 docker compose cp ./logo.png habblaud:/data/brand/logo.png
 ```
 
-The "Habblaud" name next to the icon and the link preview image stay the project's.
+The tab title and the link preview image stay the project's.
 
 
 ## How it works

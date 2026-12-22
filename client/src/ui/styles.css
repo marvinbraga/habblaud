@@ -666,6 +666,18 @@
   image-rendering: pixelated;
 }
 
+/* Nome vindo da pasta da marca (wordmark.png): mesma altura, largura pela imagem. */
+.ui-wordmark--img {
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.ui-wordmark--img.is-smooth {
+  image-rendering: auto;
+}
+
 .ui-topbar__status {
   display: flex;
   align-items: center;
@@ -3423,6 +3435,11 @@
 .ui-splash__name .ui-wordmark {
   width: 225px;
   height: 40px;
+}
+
+.ui-splash__name .ui-wordmark--img {
+  width: auto;
+  max-width: 270px;
 }
 
 .ui-splash__text {

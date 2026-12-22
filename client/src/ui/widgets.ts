@@ -147,10 +147,25 @@ export function updateShellActivityLine(el: HTMLElement, wait: ShellWait, now: n
   );
 }
 
-/** Nome do produto como logotipo em pixels (o texto fica para leitores de tela). */
+/**
+ * Nome do produto como logotipo em pixels (o texto fica para leitores de tela). Um wordmark.png na pasta da marca entra
+ * no lugar; até a resposta chegar, o espaço fica vazio, para um nome não piscar antes do outro.
+ */
 export function wordmark(cls = 'ui-brand__name'): HTMLElement {
   const el = h('span', { class: cls });
   el.innerHTML = WORDMARK;
   el.append(h('span', { class: 'ui-sr', text: 'Habblaud' }));
+  const drawn = el.firstElementChild as SVGElement;
+  drawn.style.visibility = 'hidden';
+  const img = h('img', { class: 'ui-wordmark ui-wordmark--img', attrs: { alt: '', draggable: 'false' } });
+  img.addEventListener('error', () => {
+    drawn.style.visibility = '';
+  });
+  img.addEventListener('load', () => {
+    // imagem comum (não pixel art): desenho liso, sem serrilhar
+    img.classList.toggle('is-smooth', img.naturalHeight > 24);
+    drawn.replaceWith(img);
+  });
+  img.src = '/assets/brand/wordmark.png';
   return el;
 }

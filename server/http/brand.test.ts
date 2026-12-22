@@ -68,6 +68,17 @@ describe('marca customizada (pasta de dados/brand)', () => {
     expect(await (await fetch(`${base}/assets/brand/totem.png`)).text()).toBe('meu-totem');
   });
 
+  it('o nome do topo usa wordmark.png; sem ele, resposta vazia (a página desenha "Habblaud")', async () => {
+    mkdirSync(brandDir, { recursive: true });
+    writeFileSync(join(brandDir, 'logo.png'), 'minha-logo');
+    const url = `${base}/assets/brand/wordmark.png`;
+    expect((await fetch(url)).status).toBe(204);
+    writeFileSync(join(brandDir, 'wordmark.png'), 'meu-nome');
+    const r = await fetch(url);
+    expect(r.status).toBe(200);
+    expect(await r.text()).toBe('meu-nome');
+  });
+
   it('não serve nada fora do mapa (nem tentativas de sair da pasta)', async () => {
     mkdirSync(brandDir, { recursive: true });
     writeFileSync(join(brandDir, 'logo.png'), 'minha-logo');
