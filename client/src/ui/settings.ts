@@ -98,6 +98,7 @@ export class SettingsPopover implements UiComponent {
   private daylight: ReturnType<typeof segmented<UiPrefs['daylight']>>;
   private theme: ReturnType<typeof segmented<UiPrefs['theme']>>;
   private ambience: ReturnType<typeof segmented<UiPrefs['ambience']>>;
+  private visualMode: ReturnType<typeof segmented<UiPrefs['visualMode']>>;
   private coreLayout: ReturnType<typeof segmented<UiPrefs['coreLayout']>>;
   private language: ReturnType<typeof segmented<LanguageChoice>>;
   private soundGroup: SoundSettingsGroup;
@@ -178,6 +179,12 @@ export class SettingsPopover implements UiComponent {
     this.ambience.row.append(
       h('span', { class: 'ui-set__hint ui-set__hint--multiline', text: tr('Lisboa: salas, móveis e área externa nas cores da cidade. Vale só neste navegador, e os temas de Natal e São João continuam por cima.\nAo mudar o ambiente, a página será recarregada.') }),
     );
+    this.visualMode = segmented<UiPrefs['visualMode']>(
+      tr('Modo de visualização'),
+      [['dark', tr('Escuro')], ['light', tr('Claro')]],
+      (v) => ctx.updatePrefs({ visualMode: v }),
+    );
+    this.visualMode.row.append(h('span', { class: 'ui-set__hint', text: tr('Altera as cores dos painéis e do terminal; o cenário do escritório continua igual.') }));
     this.coreLayout = segmented<UiPrefs['coreLayout']>(
       tr('Layout do escritório'),
       [
@@ -243,7 +250,7 @@ export class SettingsPopover implements UiComponent {
       'div',
       { class: 'ui-popover ui-settings', role: 'dialog', tabIndex: -1, attrs: { 'aria-label': tr('Configurações'), id: 'ui-settings', popover: 'auto' } },
       h('div', { class: 'ui-popover__head' }, h('h2', { text: tr('Configurações') }), close),
-      h('div', { class: 'ui-set-group' }, h('h3', { text: tr('Aparência') }), this.ambience.row, this.theme.row),
+      h('div', { class: 'ui-set-group' }, h('h3', { text: tr('Aparência') }), this.visualMode.row, this.ambience.row, this.theme.row),
       h(
         'div',
         { class: 'ui-set-group' },
@@ -339,6 +346,7 @@ export class SettingsPopover implements UiComponent {
 
   render(): void {
     const p = this.ctx.prefs;
+    this.visualMode.set(p.visualMode);
     for (const [key, r] of this.switches) {
       const on = key === 'demo' ? !!this.ctx.store.liveSnapshot?.meta.demo : p[key];
       setAttr(r.btn, 'aria-checked', String(on));

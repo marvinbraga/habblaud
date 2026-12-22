@@ -39,6 +39,12 @@ do meio (0.**3**.0).
   salas, com a estrela de Belém, velas e flores. Saíram os gorros dos personagens e os presentes, e os tapetes passaram de
   vermelho a azul-noite com estrelas douradas.
 
+## [1.0.13] - 2026-12-22
+
+### Adicionado
+
+- **Modo claro:** escolha Escuro ou Claro em **Configurações › Aparência**. A preferência vale para os painéis e o terminal e fica guardada neste navegador; o cenário pixel art não muda. Contribuição de @edu-lara (#319).
+
 ## [1.0.12] - 2026-12-21
 
 ### Adicionado
@@ -1334,7 +1340,8 @@ Primeira versão publicada.
   Subagentes chegam, trabalham e entregam ao principal. Mostra as duas contas, com o uso de 5 horas e semanal de
   cada uma (tap de statusline), além de feed de atividade, avisos e modo demonstração. Roda no Node ou no Docker local.
 
-[Não lançado]: https://github.com/marmottajr/habblaud/compare/v1.0.12...HEAD
+[Não lançado]: https://github.com/marmottajr/habblaud/compare/v1.0.13...HEAD
+[1.0.13]: https://github.com/marmottajr/habblaud/compare/v1.0.12...v1.0.13
 [1.0.12]: https://github.com/marmottajr/habblaud/compare/v1.0.11...v1.0.12
 [1.0.11]: https://github.com/marmottajr/habblaud/compare/v1.0.10...v1.0.11
 [1.0.10]: https://github.com/marmottajr/habblaud/compare/v1.0.9...v1.0.10
