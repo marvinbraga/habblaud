@@ -182,7 +182,7 @@ export type FurnitureKind =
   | 'armchair' // 1x1 assento. variants como cafe_chair.
   | 'coffee_table' // 2x1 mesa de centro.
   | 'pingpong_table' // 3x2 mesa de ping-pong (rede vertical no meio; jogadores nas pontas oeste/leste).
-  | 'beanbag' // 1x1 puff (assento). variants de cor: 'red' | 'blue' | 'yellow' | 'green'
+  | 'beanbag' // 1x1 puff (assento). variants de cor: 'red' | 'blue' | 'yellow' | 'green' | 'navy' | 'orange' | 'terracotta'
   | 'arcade' // 1x1 fliperama (uso como máquina: personagem ao sul virado para cima). (Aditivo) rects.screen = tela (o mundo pode desenhar drawScreen 'game' por cima durante uma partida).
   // --- banheiro
   | 'toilet_stall' // 2x2 cabine com vaso. Personagem entra pela porta (lado SUL) e some. front = divisória/porta. state 0 = livre (porta entreaberta), 1 = ocupada (porta fechada, indicador vermelho).
@@ -217,10 +217,10 @@ export interface FurnitureDef {
  * Ordenação de profundidade: por y da âncora no mundo (maior y = desenhado depois).
  */
 export const FURNITURE: Readonly<Record<FurnitureKind, FurnitureDef>> = {
-  desk: { mount: 'floor', footprint: { w: 2, h: 1 }, blocks: true, variants: ['wood', 'white', 'dark'] },
-  desk_back: { mount: 'floor', footprint: { w: 2, h: 1 }, blocks: true, variants: ['wood', 'white', 'dark'] },
-  office_chair_front: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: false, seat: true, variants: ['black', 'blue', 'red', 'green', 'gray'] },
-  office_chair: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: false, seat: true, variants: ['black', 'blue', 'red', 'green', 'gray'] },
+  desk: { mount: 'floor', footprint: { w: 2, h: 1 }, blocks: true, variants: ['wood', 'white', 'dark', 'navy', 'orange'] },
+  desk_back: { mount: 'floor', footprint: { w: 2, h: 1 }, blocks: true, variants: ['wood', 'white', 'dark', 'navy', 'orange'] },
+  office_chair_front: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: false, seat: true, variants: ['black', 'blue', 'red', 'green', 'gray', 'navy', 'orange'] },
+  office_chair: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: false, seat: true, variants: ['black', 'blue', 'red', 'green', 'gray', 'navy', 'orange'] },
   bookshelf: { mount: 'floor', footprint: { w: 2, h: 1 }, blocks: true },
   filing_cabinet: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: true },
   printer: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: true },
@@ -257,7 +257,7 @@ export const FURNITURE: Readonly<Record<FurnitureKind, FurnitureDef>> = {
   armchair: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: false, seat: true, variants: ['up', 'down', 'left', 'right'] },
   coffee_table: { mount: 'floor', footprint: { w: 2, h: 1 }, blocks: true },
   pingpong_table: { mount: 'floor', footprint: { w: 3, h: 2 }, blocks: true },
-  beanbag: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: false, seat: true, variants: ['red', 'blue', 'yellow', 'green'] },
+  beanbag: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: false, seat: true, variants: ['red', 'blue', 'yellow', 'green', 'navy', 'orange', 'terracotta'] },
   arcade: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: true },
   toilet_stall: { mount: 'floor', footprint: { w: 2, h: 2 }, blocks: true, states: 2 },
   sink: { mount: 'floor', footprint: { w: 1, h: 1 }, blocks: true },
@@ -276,7 +276,9 @@ export type FloorKind =
   | 'sidewalk' // calçada externa
   | 'street'; // rua externa (faixas desenhadas pelo render se quiser)
 
-export type WallPattern = 'plain' | 'stripes' | 'tiles' | 'wood_panel' | 'brick' | 'glass' | 'marble';
+export type WallPattern = 'plain' | 'stripes' | 'tiles' | 'wood_panel' | 'brick' | 'glass' | 'marble'
+  | 'azulejo' // (aditivo) azulejo branco com desenho azul na metade de baixo
+  | 'painted_panel'; // (aditivo) lambri pintado na cor de `trim`, com friso em `accent`
 
 export interface WallStyle {
   /** Cor base da face da parede. */
@@ -284,6 +286,8 @@ export interface WallStyle {
   /** Cor de detalhes (rodapé/faixa). */
   trim?: string;
   pattern?: WallPattern;
+  /** (Aditivo) Cor do desenho do azulejo ou do friso do lambri pintado. */
+  accent?: string;
   /** Parede externa do prédio (tom mais sóbrio, pode ter textura de tijolo/concreto). */
   exterior?: boolean;
 }
@@ -310,6 +314,12 @@ export type ScreenMode =
   // --- vida social (aditivo; pensados para a TV do lounge e o fliperama, mas valem para qualquer tela)
   | 'show' // programa de TV animado; mapeamento FIXO pelo `seed`: seed % 3 === 0 futebol (campo, jogadores, bola; de tempos em tempos a bola entra no gol e a tela pisca "GOL"), 1 novela (dois rostos em close, corações), 2 desenho animado (cores vivas)
   | 'game'; // videogame (dois jogadores); mapeamento FIXO pelo `seed`: seed % 2 === 0 corrida em tela dividida (dois carrinhos na pista), 1 luta (dois bonecos e barras de vida)
+
+/** (Aditivo) Conjunto de paletas das salas: as originais ou as de Lisboa. */
+export type ThemeAmbience = 'default' | 'lisbon';
+
+/** (Aditivo) Cor de estofado, gabinete ou balcão nos móveis cuja `variant` já diz outra coisa. Ausente = a original. */
+export type FurnitureSkin = 'navy' | 'orange';
 
 export interface RoomTheme {
   carpet: string;
@@ -346,7 +356,7 @@ export interface ArtModule {
    * `opts.seed` (opcional, aditivo) varia os detalhes de itens repetidos (objetos sobre a mesa, livros da
    * estante, pastas...). Sem seed, usa a variação 0. Sprites continuam em cache por (kind, variant, state, seed % N).
    */
-  furnitureSprites(kind: FurnitureKind, variant?: string, state?: number, opts?: { seed?: number }): FurnitureSprites;
+  furnitureSprites(kind: FurnitureKind, variant?: string, state?: number, opts?: { seed?: number; skin?: FurnitureSkin }): FurnitureSprites;
   /** Desenha uma área de piso (px de mundo, múltiplos de TILE). `seed` varia detalhes por tile. */
   drawFloor(ctx: CanvasRenderingContext2D, kind: FloorKind, x: number, y: number, w: number, h: number, opts: { seed: number; tint?: string; tint2?: string }): void;
   /** Tapete decorativo sobre o piso. */
@@ -364,7 +374,7 @@ export interface ArtModule {
   /** Céu + horizonte visto pela janela conforme a hora local (0–24, fracionária). */
   drawWindowView(ctx: CanvasRenderingContext2D, r: Rect, hour: number, t: number, seed: number): void;
   drawClock(ctx: CanvasRenderingContext2D, r: Rect, date: Date): void;
-  roomTheme(seed: number): RoomTheme;
+  roomTheme(seed: number, ambience?: ThemeAmbience): RoomTheme;
   iconSprite(name: IconName): Sprite;
   /**
    * (Opcional, aditivo) Lance do futebol de drawScreen('show') com seed % 3 === 0, no instante `t`:

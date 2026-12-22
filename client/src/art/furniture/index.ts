@@ -1,6 +1,6 @@
 // Despacho dos móveis por kind (puro). Cada combinação (kind, variant, state, variação) é gerada uma
 // vez e guardada em cache por quem chama (ver art/index.ts).
-import { FURNITURE, type FurnitureKind } from '../api';
+import { FURNITURE, type FurnitureKind, type FurnitureSkin } from '../api';
 import { trim, type BufFurniture } from '../core/sprite';
 import * as C from './common';
 import * as O from './office';
@@ -31,7 +31,7 @@ export function normalizeFurniture(kind: FurnitureKind, variant?: string, state?
   return { variant: v, state: st, vseed };
 }
 
-function build(kind: FurnitureKind, variant: string | undefined, state: number, seed: number): BufFurniture {
+function build(kind: FurnitureKind, variant: string | undefined, state: number, seed: number, skin: FurnitureSkin | undefined): BufFurniture {
   switch (kind) {
     case 'desk':
       return O.desk(variant, seed);
@@ -90,13 +90,13 @@ function build(kind: FurnitureKind, variant: string | undefined, state: number, 
     case 'shelf_wall':
       return W.shelfWall(seed);
     case 'counter':
-      return C.counter(variant);
+      return C.counter(variant, skin);
     case 'counter_sink':
-      return C.counterSink();
+      return C.counterSink(skin);
     case 'coffee_machine':
-      return C.coffeeMachine(state);
+      return C.coffeeMachine(state, skin);
     case 'microwave':
-      return C.microwave();
+      return C.microwave(skin);
     case 'fridge':
       return C.fridge();
     case 'vending_machine':
@@ -104,11 +104,11 @@ function build(kind: FurnitureKind, variant: string | undefined, state: number, 
     case 'cafe_table':
       return C.cafeTable();
     case 'cafe_chair':
-      return C.cafeChair(variant);
+      return C.cafeChair(variant, skin);
     case 'sofa':
-      return C.sofa(variant);
+      return C.sofa(variant, skin);
     case 'armchair':
-      return C.armchair(variant);
+      return C.armchair(variant, skin);
     case 'coffee_table':
       return C.coffeeTable(seed);
     case 'pingpong_table':
@@ -122,15 +122,15 @@ function build(kind: FurnitureKind, variant: string | undefined, state: number, 
     case 'sink':
       return C.sink();
     case 'reception_desk':
-      return C.receptionDesk(seed);
+      return C.receptionDesk(seed, skin);
     case 'bench':
       return C.bench();
   }
 }
 
 /** Gera os sprites (em buffer) de um móvel, recortados ao conteúdo. */
-export function renderFurniture(kind: FurnitureKind, variant?: string, state?: number, seed?: number): BufFurniture {
+export function renderFurniture(kind: FurnitureKind, variant?: string, state?: number, seed?: number, skin?: FurnitureSkin): BufFurniture {
   const n = normalizeFurniture(kind, variant, state, seed);
-  const f = build(kind, n.variant, n.state, n.vseed);
+  const f = build(kind, n.variant, n.state, n.vseed, skin);
   return { base: trim(f.base), front: f.front ? trim(f.front) : undefined };
 }

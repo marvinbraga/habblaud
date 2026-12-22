@@ -412,6 +412,7 @@ export class Lighting {
         halo(street, prop.x, prop.y - 30, 30, 24, 0.7 * k);
       } else if (prop.kind === 'totem') halo(cool, prop.x, prop.y - 4, 34, 22, 0.6 * k);
     }
+    for (const l of scene.exterior.lights ?? []) halo(street, l.x, l.y, l.w, l.h, l.a * k);
     this.paintWindowSpill(scene, lit, k, halo, street);
     m.globalAlpha = 1;
     m.globalCompositeOperation = 'source-over';
@@ -632,6 +633,7 @@ export class Lighting {
   private seedFireflies(ext: ExteriorLayout): void {
     this.fliesFor = ext;
     this.flies = [];
+    if (ext.fireflies === false) return;
     const rng = mulberry32(0xf1e5 + ext.bounds.w);
     const spots = ext.props.filter((p) => p.kind === 'bush' || p.kind === 'flowers' || p.kind === 'tree');
     if (!spots.length) return;

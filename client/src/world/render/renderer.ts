@@ -5,8 +5,9 @@ import { TILE, type ArtModule, type CharacterFrameRequest, type IconName, type S
 import type { SeasonalTheme, WorldOptions } from '../api';
 import type { WorldAssets } from '../assets';
 import type { Camera } from '../camera';
-import { BUILDING_H, COL_W, coreCols, CORRIDOR_Y, FOOT_DY } from '../constants';
+import { BUILDING_H, COL_W, coreCols, CORRIDOR_Y, FOOT_DY, type Ambience } from '../constants';
 import { ENTRANCE_ROW } from '../layout/corridor';
+import { lisbonShell } from '../layout/exterior-lisbon';
 import { layoutExterior, slotShell, type ExteriorLayout, type SlotShell } from '../layout/exterior';
 import { slotAt } from '../layout/geometry';
 import type { ExteriorProp } from '../layout/types';
@@ -21,9 +22,11 @@ import { daylightModeOf, parseHourParam } from './daylight';
 import { layerProps, overlaps, redrawSet, type DepthRect, type Rect } from './furn-layer';
 import { RoomFxRenderer } from './github-fx';
 import { Lighting } from './lighting';
+import { LISBON_CLEAR, LISBON_VIGNETTE, LisbonExteriorView } from './lisbon-exterior';
+import { lisbonPropSprite, tramSprite } from './lisbon-props';
 import { Particles } from './particles';
 import { CAR_DIMS } from './traffic';
-import { carLamps, carSprite, entranceDoorSprite, propSprite, shadowSprite, WHEEL_FRAMES } from './props';
+import { carLamps, carSprite, entranceDoorSprite, propSprite, shadowSprite, WHEEL_FRAMES, type PropSprite } from './props';
 import { countBadge, fallbackIcon } from './shell-sprites';
 import { decorateElevator, drawSeasonalLights, drawSeasonalWindow, seasonalCostume, seasonalFurniture } from './seasonal';
 import { buildAreaVis, furnitureSprites, opaqueBounds, paintShell, toWallVis, WALL_MARGIN, wallItemOrigin, wallSprites, type AreaVis, type FurnVis, type WallVis } from './scene';
@@ -155,6 +158,8 @@ export class Renderer {
   night = 0;
   private clearColor = '#7fae62';
   private grass: CanvasPattern | null = null;
+  /** Área externa de Lisboa (null no ambiente original). */
+  private lisbon: LisbonExteriorView | null = null;
   private theme: SeasonalTheme = 'none';
 
   constructor(
@@ -162,10 +167,22 @@ export class Renderer {
     private readonly art: ArtModule,
     private readonly sim: Sim,
     private readonly camera: Camera,
+    /** Ambiente desenhado (a cena Visita usa sempre o original). */
+    readonly ambience: Ambience = 'default',
   ) {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
-    this.exterior = layoutExterior(sim.building.cols);
+    this.exterior = this.makeExterior(sim.building.cols);
     this.lighting = new Lighting(art, sim);
+  }
+
+  private makeExterior(cols: number): ExteriorLayout {
+    this.lisbon = this.ambience === 'lisbon' ? new LisbonExteriorView(this.art, cols) : null;
+    return this.lisbon ? this.lisbon.ext : layoutExterior(cols);
+  }
+
+  /** Sprite de um prop: o de Lisboa, quando há, ou o original. */
+  private propSpriteOf(p: ExteriorProp): PropSprite {
+    return (this.lisbon && lisbonPropSprite(p)) || propSprite(p);
   }
 
   /** Troca o canvas em que o mundo é desenhado (economia de energia: um canvas em 1× fora da tela). */
@@ -195,7 +212,7 @@ export class Renderer {
       for (const a of [...sim.building.core, sim.building.corridor]) {
         want.add(a.id);
         const cur = this.areas.get(a.id);
-        if (!cur || cur.layout !== a || assetsChanged) this.areas.set(a.id, buildAreaVis(this.art, a, undefined, this.assets, theme));
+        if (!cur || cur.layout !== a || assetsChanged) this.areas.set(a.id, buildAreaVis(this.art, a, undefined, this.assets, theme, this.ambience));
       }
       for (const room of sim.rooms.values()) {
         if (!room.present) continue;
@@ -211,7 +228,7 @@ export class Renderer {
       this.occupiedSlots.add(room.slot);
       const cur = this.areas.get(room.id);
       if (!cur || cur.layout !== room.layout || cur.version !== room.version || assetsChanged) {
-        this.areas.set(room.id, buildAreaVis(this.art, room.layout, room, this.assets, theme));
+        this.areas.set(room.id, buildAreaVis(this.art, room.layout, room, this.assets, theme, this.ambience));
       } else cur.room = room;
     }
     for (const [id, vis] of this.areas) if (vis.room && !vis.room.present) this.areas.delete(id);
@@ -222,7 +239,7 @@ export class Renderer {
   private buildBase(): void {
     const cols = this.sim.building.cols;
     this.baseCols = cols;
-    this.exterior = layoutExterior(cols);
+    this.exterior = this.makeExterior(cols);
     const b = this.exterior.bounds;
     this.baseX = b.x * TILE;
     this.baseY = b.y * TILE;
@@ -232,21 +249,35 @@ export class Renderer {
     const ctx = c.getContext('2d')!;
     ctx.imageSmoothingEnabled = false;
     ctx.translate(-this.baseX, -this.baseY);
-    paintShell(this.art, ctx, this.exterior.floors, []);
-    // faixas da rua
-    const ly = this.exterior.streetY + Math.round(this.exterior.streetH / 2) - 1;
-    ctx.fillStyle = 'rgba(255,236,170,0.75)';
-    for (let x = this.baseX + 4; x < this.baseX + c.width; x += 24) ctx.fillRect(x, ly, 12, 2);
+    if (this.lisbon) this.lisbon.paintGround(ctx);
+    else {
+      paintShell(this.art, ctx, this.exterior.floors, []);
+      // faixas da rua
+      const ly = this.exterior.streetY + Math.round(this.exterior.streetH / 2) - 1;
+      ctx.fillStyle = 'rgba(255,236,170,0.75)';
+      for (let x = this.baseX + 4; x < this.baseX + c.width; x += 24) ctx.fillRect(x, ly, 12, 2);
+    }
     this.shells = [];
     this.shellWindows = [];
     for (let col = coreCols(); col < cols; col++) {
       for (const side of ['north', 'south'] as const) {
-        const sh = slotShell(slotAt(col, side), col === cols - 1);
+        const plain = slotShell(slotAt(col, side), col === cols - 1);
+        const sh = this.lisbon ? lisbonShell(plain) : plain;
         this.shells.push(sh);
-        paintShell(this.art, ctx, sh.floors, sh.walls);
+        if (this.lisbon) this.lisbon.paintShell(ctx, sh.floors, sh.walls);
+        else paintShell(this.art, ctx, sh.floors, sh.walls);
         for (const w of sh.windows) this.shellWindows.push(toWallVis(w, `shell:${sh.slot}`));
       }
     }
+    if (this.lisbon) this.clearColor = LISBON_CLEAR;
+    else this.paintGrassBeyond(ctx, c);
+    this.finishBase(ctx, cols);
+    this.base = c;
+    this.buildPropLayers();
+  }
+
+  /** Gramado: tira um pouco da saturação e prepara o fundo além da área desenhada. */
+  private paintGrassBeyond(ctx: CanvasRenderingContext2D, c: HTMLCanvasElement): void {
     this.desaturate(ctx);
     // fundo além da área desenhada: a própria grama (amostra espelhada 2x2, sem emendas), já no
     // tom da borda da vinheta
@@ -293,9 +324,6 @@ export class Renderer {
       this.grass = null;
       this.clearColor = '#6f9a5a';
     }
-    this.finishBase(ctx, cols);
-    this.base = c;
-    this.buildPropLayers();
   }
 
   /** Props estáticos em duas camadas: antes do prédio (norte/laterais) e depois dele (fachada sul e além). Cada uma vira um `drawImage` recortado. */
@@ -304,7 +332,7 @@ export class Renderer {
     const split = (BUILDING_H + 1) * TILE;
     const layered = (this.layered = layerProps(this.exterior.props, (p) => {
       if (p.kind === 'paving') return { x: p.x, y: p.y, w: 2 * TILE, h: 2 * TILE };
-      const sp = propSprite(p);
+      const sp = this.propSpriteOf(p);
       return { x: p.x - sp.ax, y: p.y - sp.ay, w: sp.canvas.width, h: sp.canvas.height };
     }));
     const mk = (front: boolean): HTMLCanvasElement => {
@@ -318,11 +346,12 @@ export class Renderer {
       const list = this.exterior.props.filter((p) => layered.has(p) && p.y >= split === front);
       list.sort((a, z) => a.y - z.y);
       for (const p of list) {
-        const sp = propSprite(p);
+        const sp = this.propSpriteOf(p);
         ctx.drawImage(sp.canvas, Math.round(p.x - sp.ax), Math.round(p.y - sp.ay));
       }
       return c;
     };
+    if (this.lisbon) this.lisbon.buildLayers(this.exterior.props.filter((p) => layered.has(p) && p.y < split).sort((a, z) => a.y - z.y));
     this.propsBack = mk(false);
     this.propsFront = mk(true);
   }
@@ -357,6 +386,7 @@ export class Renderer {
     const y0 = b.y * TILE;
     const w = b.w * TILE;
     const h = b.h * TILE;
+    const [vr, vg, vb] = this.lisbon ? LISBON_VIGNETTE : [18, 40, 26];
     ctx.save();
     // vinheta: escurece com a distância ao prédio e chega ao tom da grama "de fora" exatamente na
     // borda da área desenhada (máscara de 1 px por tile, ampliada com suavização)
@@ -378,9 +408,9 @@ export class Renderer {
           const fx = wx < 0 ? smooth(6, -b.x, -wx) : wx > bwT ? smooth(6, b.x + b.w - bwT, wx - bwT) : 0;
           const fy = wy < 0 ? smooth(5, -b.y, -wy) : wy > BUILDING_H ? smooth(12, b.y + b.h - BUILDING_H, wy - BUILDING_H) : 0;
           const i = (ty * b.w + tx) * 4;
-          img.data[i] = 18;
-          img.data[i + 1] = 40;
-          img.data[i + 2] = 26;
+          img.data[i] = vr;
+          img.data[i + 1] = vg;
+          img.data[i + 2] = vb;
           img.data[i + 3] = Math.round(Math.max(fx, fy) * VIGNETTE_ALPHA * 255);
         }
       }
@@ -421,7 +451,8 @@ export class Renderer {
     const vy0 = -oy / scale;
     const vx1 = vx0 + W / scale;
     const vy1 = vy0 + H / scale;
-    if (this.grass && this.base) {
+    if (this.lisbon) this.lisbon.drawOutside(ctx, { x0: vx0, y0: vy0, x1: vx1, y1: vy1 });
+    else if (this.grass && this.base) {
       const bx1 = this.baseX + this.base.width;
       const by1 = this.baseY + this.base.height;
       if (vx0 < this.baseX || vy0 < this.baseY || vx1 > bx1 || vy1 > by1) {
@@ -443,6 +474,7 @@ export class Renderer {
       const sh = Math.min(this.base.height - sy, Math.ceil(vy1 - vy0) + 3);
       if (sw > 0 && sh > 0) ctx.drawImage(this.base, sx, sy, sw, sh, this.baseX + sx, this.baseY + sy, sw, sh);
     }
+    this.lisbon?.drawRiver(ctx, { x0: vx0, y0: vy0, x1: vx1, y1: vy1 }, now);
     this.blitLayer(this.propsBack, vx0, vy0, vx1, vy1);
     // hora do ciclo dia/noite (preferência ou hora forçada; o relógio de parede acompanha a forçada)
     if (this.hourOverride !== null) {
@@ -1348,7 +1380,7 @@ export class Renderer {
       this.ctx.globalAlpha = 1;
       return;
     }
-    const s = propSprite(prop);
+    const s = this.propSpriteOf(prop);
     if (alpha < 1) this.ctx.globalAlpha = alpha;
     this.ctx.drawImage(s.canvas, Math.round(prop.x - s.ax), Math.round(prop.y - s.ay));
     this.ctx.globalAlpha = 1;
@@ -1367,14 +1399,17 @@ export class Renderer {
     const ctx = c.getContext('2d')!;
     ctx.imageSmoothingEnabled = false;
     ctx.translate(-prop.x, -prop.y);
-    this.safe(() => this.art.drawFloor(ctx, 'sidewalk', prop.x, prop.y, 2 * TILE, 2 * TILE, { seed: prop.seed }));
+    if (this.lisbon) this.lisbon.path(ctx, { x: prop.x, y: prop.y, w: 2 * TILE, h: 2 * TILE });
+    else this.safe(() => this.art.drawFloor(ctx, 'sidewalk', prop.x, prop.y, 2 * TILE, 2 * TILE, { seed: prop.seed }));
     this.pavings.set(key, c);
     return c;
   }
 
   private drawCar(car: StreetCar): void {
     // rodas giram com a distância; a carroceria balança 1 px de leve enquanto anda
-    const s = carSprite(car.kind, car.color, car.dir < 0, Math.floor(car.odo / 3) % WHEEL_FRAMES);
+    const wheel = Math.floor(car.odo / 3) % WHEEL_FRAMES;
+    // em Lisboa, o ônibus é o bonde amarelo (mesmo tamanho e mesmas lâmpadas)
+    const s = this.lisbon && car.kind === 'bus' ? tramSprite(car.dir < 0, wheel) : carSprite(car.kind, car.color, car.dir < 0, wheel);
     const bob = car.speed > 5 && Math.floor(car.odo / 11) % 4 === 0 ? 1 : 0;
     const ox = Math.round(car.x - s.ax);
     const oy = Math.round(car.y + car.dy - s.ay) - bob;
@@ -1459,6 +1494,7 @@ export class Renderer {
       ctx.fillStyle = `rgba(8,12,36,${dark})`;
       ctx.fillRect(s.x, s.y, s.w, s.h);
     }
+    this.lisbon?.drawNight(ctx, view, n, this.cars);
     this.lighting.drawGlows(ctx, this, view, now);
   }
 

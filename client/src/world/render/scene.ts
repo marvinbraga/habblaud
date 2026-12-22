@@ -1,11 +1,13 @@
 // Representação visual das áreas: caches estáticos (piso, paredes, itens de parede fixos) e
 // listas de móveis/itens dinâmicos prontos para o desenho por frame.
-import { FURNITURE, TILE, type ArtModule, type FurnitureKind, type FurnitureSprites, type Sprite } from '../../art/api';
+import { FURNITURE, TILE, type ArtModule, type FurnitureKind, type FurnitureSkin, type FurnitureSprites, type Sprite } from '../../art/api';
 import { hash32 } from '../../../../shared/hash';
 import type { AreaLayout, WallItemPlacement, WallSegment } from '../layout/types';
 import type { RoomState } from '../sim/room-state';
 import type { WallArtAsset, WorldAssets } from '../assets';
 import type { SeasonalTheme } from '../api';
+import type { Ambience } from '../constants';
+import { areaLook } from './lisbon-interior';
 import { decorateSeasonalRug, decorateSeasonalWall, seasonalRugColor, seasonalWallStyle } from './seasonal';
 
 /** Margem acima da área no cache de paredes (itens que passam do topo da face). */
@@ -18,6 +20,8 @@ export interface FurnVis {
   id: string;
   kind: FurnitureKind;
   variant?: string;
+  /** Cor da marca (ambiente Lisboa). */
+  skin?: FurnitureSkin;
   seed: number;
   /** Âncora no mundo (centro inferior do footprint + deslocamento). */
   ax: number;
@@ -65,12 +69,12 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
 }
 
 /** Sprites de um móvel com tolerância a falhas da arte (stub, variante desconhecida...). */
-export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; variant?: string; seed: number; states: (FurnitureSprites | null | undefined)[] }, state = 0): FurnitureSprites | null {
+export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; variant?: string; skin?: FurnitureSkin; seed: number; states: (FurnitureSprites | null | undefined)[] }, state = 0): FurnitureSprites | null {
   const hit = f.states[state];
   if (hit !== undefined) return hit;
   let s: FurnitureSprites | null = null;
   try {
-    s = art.furnitureSprites(f.kind, f.variant, state, { seed: f.seed }) ?? null;
+    s = art.furnitureSprites(f.kind, f.variant, state, { seed: f.seed, skin: f.skin }) ?? null;
     if (s && !s.base?.canvas) s = null;
   } catch {
     s = null;
@@ -209,14 +213,15 @@ function tintFloor(ctx: CanvasRenderingContext2D, px: { x: number; y: number; w:
   ctx.restore();
 }
 
-export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState | undefined, assets: WorldAssets | null, theme: SeasonalTheme = 'none'): AreaVis {
+export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState | undefined, assets: WorldAssets | null, theme: SeasonalTheme = 'none', ambience: Ambience = 'default'): AreaVis {
+  const look = areaLook(ambience, layout);
   const r = layout.rect;
   const px = { x: r.x * TILE, y: r.y * TILE, w: r.w * TILE, h: r.h * TILE };
 
   // ---- piso + tapetes
   const [floor, fctx] = makeCanvas(px.w, px.h);
   fctx.translate(-px.x, -px.y);
-  for (const f of layout.floors) {
+  for (const f of look.floors) {
     try {
       art.drawFloor(fctx, f.kind, f.x, f.y, f.w, f.h, { seed: f.seed, tint: f.tint, tint2: f.tint2 });
     } catch {
@@ -224,8 +229,8 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
       fctx.fillRect(f.x, f.y, f.w, f.h);
     }
   }
-  if (layout.floorTint) tintFloor(fctx, px, layout.floorTint);
-  for (const rug of layout.rugs) {
+  if (look.floorTint) tintFloor(fctx, px, look.floorTint);
+  for (const rug of look.rugs) {
     const color = seasonalRugColor(theme, rug.color);
     try {
       art.drawRug(fctx, rug.x, rug.y, rug.w, rug.h, color, rug.seed);
@@ -240,7 +245,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
   const [walls, wctx] = makeCanvas(px.w, px.h + WALL_MARGIN);
   wctx.translate(-px.x, -px.y + WALL_MARGIN);
   const order = { face: 0, south: 1, cap: 2 } as const;
-  for (const w of [...layout.walls].sort((a, b) => order[a.kind] - order[b.kind])) drawWallSegment(art, wctx, { ...w, style: seasonalWallStyle(theme, w.style) });
+  for (const w of [...look.walls].sort((a, b) => order[a.kind] - order[b.kind])) drawWallSegment(art, wctx, { ...w, style: seasonalWallStyle(theme, w.style) });
   for (const w of layout.walls) decorateSeasonalWall(wctx, theme, w);
 
   const wallItems: WallVis[] = [];
@@ -263,7 +268,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
   }
 
   // ---- móveis
-  const furniture: FurnVis[] = layout.furniture.map((f) => {
+  const furniture: FurnVis[] = look.furniture.map((f) => {
     const def = FURNITURE[f.kind];
     const ax = (f.tx + def.footprint.w / 2) * TILE + (f.dx ?? 0);
     const ay = (f.ty + def.footprint.h) * TILE + (f.dy ?? 0);
@@ -271,6 +276,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
       id: f.id,
       kind: f.kind,
       variant: f.variant,
+      skin: f.skin,
       seed: hash32(f.id),
       ax,
       ay,

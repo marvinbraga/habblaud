@@ -88,6 +88,15 @@ describe('preferências', () => {
       expect(worldOptionsFrom(loadPrefs(st)).theme).toBe(theme);
     }
   });
+  it('ambiente: padrão quando falta ou é inválido, guarda Lisboa e não vai para as opções do mundo', () => {
+    expect(DEFAULT_PREFS.ambience).toBe('default');
+    expect(sanitizePrefs({ coreLayout: 'compact' }).ambience).toBe('default');
+    for (const bad of ['porto', '', 1, null, true]) expect(sanitizePrefs({ ambience: bad }).ambience).toBe('default');
+    const st = memoryStorage();
+    savePrefs(st, { ...DEFAULT_PREFS, ambience: 'lisbon' });
+    expect(loadPrefs(st).ambience).toBe('lisbon');
+    expect(worldOptionsFrom(loadPrefs(st))).toEqual(worldOptionsFrom(DEFAULT_PREFS));
+  });
   it('sons: desligados por padrão; volume e categorias validados', () => {
     expect(DEFAULT_PREFS.sound).toBe(false);
     const p = sanitizePrefs({ sound: true, sounds: { volume: 3, keys: false, elevator: 'sim' } });

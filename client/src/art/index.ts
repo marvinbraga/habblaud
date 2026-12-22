@@ -13,11 +13,13 @@ import {
   type Doorway,
   type FloorKind,
   type FurnitureKind,
+  type FurnitureSkin,
   type FurnitureSprites,
   type IconName,
   type Pose,
   type RoomTheme,
   type Sprite,
+  type ThemeAmbience,
   type WallStyle,
 } from './api';
 import { appearanceFromSeed as appearanceFromSeedPure, appearanceKey } from './character/appearance';
@@ -119,12 +121,12 @@ export function avatarCanvas(seed: number, opts: { look?: 'f' | 'm'; sub?: boole
 
 // ------------------------------------------------------------------ móveis e ícones
 
-export function furnitureSprites(kind: FurnitureKind, variant?: string, state?: number, opts: { seed?: number } = {}): FurnitureSprites {
+export function furnitureSprites(kind: FurnitureKind, variant?: string, state?: number, opts: { seed?: number; skin?: FurnitureSkin } = {}): FurnitureSprites {
   // Chave normalizada: sementes/variantes equivalentes compartilham o mesmo canvas.
   const n = normalizeFurniture(kind, variant, state, opts.seed);
-  const key = `${kind}|${n.variant ?? '-'}|${n.state}|${n.vseed}`;
+  const key = `${kind}|${n.variant ?? '-'}|${n.state}|${n.vseed}|${opts.skin ?? '-'}`;
   return furnCache.get(key, () => {
-    const f = renderFurniture(kind, n.variant, n.state, n.vseed);
+    const f = renderFurniture(kind, n.variant, n.state, n.vseed, opts.skin);
     return { base: toSprite(f.base), front: f.front ? toSprite(f.front) : undefined };
   });
 }
@@ -133,8 +135,8 @@ export function iconSprite(name: IconName): Sprite {
   return iconCache.get(name, () => toSprite(renderIcon(name)));
 }
 
-export function roomTheme(seed: number): RoomTheme {
-  return roomThemePure(seed);
+export function roomTheme(seed: number, ambience?: ThemeAmbience): RoomTheme {
+  return roomThemePure(seed, ambience);
 }
 
 // ------------------------------------------------------------------ pisos, tapetes e paredes
@@ -186,7 +188,7 @@ export function drawRug(ctx: CanvasRenderingContext2D, x: number, y: number, w: 
 }
 
 function styleKey(s: WallStyle): string {
-  return `${s.base}|${s.trim ?? ''}|${s.pattern ?? 'plain'}|${s.exterior ? 1 : 0}`;
+  return `${s.base}|${s.trim ?? ''}|${s.pattern ?? 'plain'}|${s.exterior ? 1 : 0}|${s.accent ?? ''}`;
 }
 
 /** Trechos [x0, x1) da parede que não estão em passagens. */

@@ -13,7 +13,7 @@ export interface PropSprite {
 
 const cache = new Map<string, PropSprite>();
 
-function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+export function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -28,7 +28,7 @@ function hex(c: string): [number, number, number] {
 }
 
 /** Pintor por pixel (ImageData) para formas orgânicas. */
-class Painter {
+export class Painter {
   readonly data: ImageData;
   constructor(
     readonly ctx: CanvasRenderingContext2D,
@@ -56,7 +56,7 @@ class Painter {
   }
 }
 
-function shadowEllipse(ctx: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, a = 0.22): void {
+export function shadowEllipse(ctx: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, a = 0.22): void {
   ctx.fillStyle = `rgba(28,36,52,${a})`;
   for (let y = -ry; y <= ry; y++) {
     const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
@@ -65,7 +65,7 @@ function shadowEllipse(ctx: CanvasRenderingContext2D, cx: number, cy: number, rx
 }
 
 /** Copa arredondada: união de círculos com sombreamento por luz superior-esquerda. */
-function canopy(p: Painter, rng: () => number, cx: number, cy: number, r: number, tones: string[], outline: string): void {
+export function canopy(p: Painter, rng: () => number, cx: number, cy: number, r: number, tones: string[], outline: string): void {
   const blobs: [number, number, number][] = [[cx, cy, r]];
   for (let i = 0; i < 4; i++) {
     const a = rng() * Math.PI * 2;

@@ -494,6 +494,12 @@ les activités et les animations des agents. Le cycle jour/nuit reste une option
   </tr>
 </table>
 
+#### Ambiance
+
+Dans **Réglages → Apparence → Ambiance**, **Lisbonne** donne aux salles, aux meubles et à l'extérieur les couleurs de la
+ville : azulejos, terre cuite, maisons pastel et le Tage. **Par défaut** garde l'apparence d'origine. La page se recharge
+au changement, le choix reste dans ce navigateur et les thèmes ci-dessus s'ajoutent toujours par-dessus.
+
 ### Langues
 
 L'interface est disponible en **portugais, anglais, espagnol et français**. Elle suit la langue du navigateur ; dans
