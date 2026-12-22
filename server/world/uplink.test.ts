@@ -412,7 +412,7 @@ describe('BuildingUplink: conexão e remessas', () => {
     expect(h.world.ws.uplinks[0].uplink.tokens).toBeUndefined();
     // O "Automático" já resolve para um tema conforme a data (Natal de 1/11 a 26/12): escolhe um diferente do que
     // acabou de sair, senão o pacote fica igual e nada é mandado de novo.
-    const theme = h.world.ws.uplinks[0].uplink.theme === 'christmas' ? 'halloween' : 'christmas';
+    const theme = h.world.ws.uplinks[0].uplink.theme === 'christmas' ? 'none' : 'christmas';
     h.store.setTheme(theme);
     h.uplink.themeChanged();
     await waitFor(() => h.world.ws.uplinks.length === 2, 'tema');

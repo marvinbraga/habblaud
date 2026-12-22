@@ -120,9 +120,10 @@ import {
 /**
  * Tema escolhido em Configurações › Aparência, guardado em world.json (PUT /api/world/theme). O pacote leva o tema já
  * resolvido: o automático vira o tema do calendário (server/world/theme.ts).
+ * `saojoao` só existe neste Habblaud: o protocolo não tem esse tema, e o prédio vai como `none`.
  */
-export const WORLD_THEME_CHOICES = ['auto', 'none', 'halloween', 'christmas'] as const;
-export type WorldThemeChoice = 'auto' | WorldTheme;
+export const WORLD_THEME_CHOICES = ['auto', 'none', 'christmas', 'saojoao'] as const;
+export type WorldThemeChoice = (typeof WORLD_THEME_CHOICES)[number];
 
 export function isWorldThemeChoice(v: unknown): v is WorldThemeChoice {
   return typeof v === 'string' && (WORLD_THEME_CHOICES as readonly string[]).includes(v);

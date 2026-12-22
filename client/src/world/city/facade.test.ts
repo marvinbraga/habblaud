@@ -38,7 +38,7 @@ describe('fachada', () => {
   });
 
   it('away apaga tudo (nada pisca); modo discreto acende metade sem piscar', () => {
-    const away = facadeModel({ floors: 3, state: 'away', theme: 'halloween', agents: agents(4, 4, 0) }, 'front', 1);
+    const away = facadeModel({ floors: 3, state: 'away', theme: 'christmas', agents: agents(4, 4, 0) }, 'front', 1);
     expect(away.lit).toEqual([]);
     expect(away.waiting).toEqual([]);
     expect(away.litLevel).toBe(0);

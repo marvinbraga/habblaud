@@ -461,12 +461,15 @@ a **colored chip with the account letter** (C, D…).
 
 In **Settings → Appearance → Office theme**, choose:
 
-- **Automatic** (default): follows the calendar, in local time. Halloween from October 1 to 31, Christmas from
+- **Automatic** (default): follows the calendar, in local time. St. John's Festival from June 1 to 30, Christmas from
   November 1 to December 26 and, the rest of the year, the original look.
 - **None**: always the original look.
 - **Christmas**: the birth of Jesus. A large nativity scene by the entrance (the Holy Family, the angel, the shepherd and
   the three wise men) and small ones in the rooms, with the star of Bethlehem, candles, flowers, wreaths, trees and warm lights.
-- **Halloween**: pumpkins, decorative ghosts, cobwebs, bats, purple lights, themed rugs and costume accessories.
+- **St. John's Festival** (São João): the Brazilian June festivities. By the entrance, a fair with the mast of Saint John the
+  Baptist, the bonfire, a dancing couple and the food stall; inside, bunting, paper balloons, masts, corn, basil pots and
+  characters in straw hats or northeastern cowboy hats. Habblaud World does not have this theme, so your building shows
+  no decorations there.
 
 The switch is immediate and the choice is saved in this browser. The themes keep the agents' paths,
 activities and animations. The day/night cycle is still a separate option.
@@ -474,7 +477,7 @@ activities and animations. The day/night cycle is still a separate option.
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Office with the Christmas theme: a nativity scene with the Holy Family by the entrance, small nativity scenes in the rooms, wreaths and lights on the walls and blue rugs with stars" /></td>
-    <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Office with the Halloween theme: pumpkins and ghosts in place of the plants, cobwebs and bats on the walls, purple rugs and characters in costume" /></td>
+    <td width="50%"><img src="docs/screenshots/seasonal-saojoao.png" alt="Office with the St. John's Festival theme: a fair with the saint's mast, bonfire and food stall by the entrance, bunting on the walls, earthy rugs and characters in straw and cowboy hats" /></td>
   </tr>
 </table>
 

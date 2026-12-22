@@ -389,7 +389,7 @@ const OWNERS: ReadonlyArray<readonly [string, string | undefined]> = [
   ['Priya Patch', 'IN'], ['Quim Query', undefined], ['Rosa Regex', 'BR'], ['Sami Shell', 'KR'], ['Téo Test', 'PT'],
 ];
 const FLOORS = [2, 6, 13, 4, 9, 3, 16, 5, 0, 11, 4, 7, 2, 20, 8, 3, 12, 1, 6, 10] as const;
-const THEMES: readonly WorldTheme[] = ['none', 'halloween', 'none', 'christmas', 'none', 'halloween'];
+const THEMES: readonly WorldTheme[] = ['none', 'christmas', 'none'];
 const TRAITS: readonly (readonly TraitId[])[] = [['games', 'piadas'], ['leitura', 'calma'], ['competicao', 'esporte', 'cafeina'], ['series', 'fofoca'], ['esporte', 'cafeina'], ['timidez', 'leitura']];
 const INTROS: readonly IntroId[] = ['coffee', 'tabs', 'pixel_art', 'cats', 'ship_fast', 'music'];
 
@@ -492,7 +492,7 @@ export function fakeCityBuildings(n = 20): WorldBuildingPublic[] {
       lot: { district: DISTRICT, x: lot.x, y: lot.y },
       owner,
       state: away ? 'away' : 'online',
-      theme: mine ? 'halloween' : THEMES[i % THEMES.length]!,
+      theme: mine ? 'none' : THEMES[i % THEMES.length]!,
       floors,
       rev: 1,
       likes: Math.floor(rng() * 240),

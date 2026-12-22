@@ -2,8 +2,9 @@
 import { PixelBuf } from './core/pixbuf';
 import type { BufSprite } from './core/sprite';
 import { drawSmallNativity } from './nativity';
+import { drawSaoJoaoProp, type SaoJoaoProp } from './saojoao';
 
-export type SeasonalProp = 'tree' | 'nativity' | 'candle' | 'poinsettia' | 'gift' | 'pumpkin' | 'ghost' | 'wreath' | 'bat';
+export type SeasonalProp = 'tree' | 'nativity' | 'candle' | 'poinsettia' | 'gift' | 'wreath' | SaoJoaoProp;
 
 const SHEET = { w: 40, h: 64 } as const;
 
@@ -69,29 +70,6 @@ export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
       b.set(x + 2, y + 2, '#a82a38');
       rect(x, y, 1, 2, '#ffd66b');
     }
-  } else if (kind === 'pumpkin') {
-    b.shadow(20, 59, 11, 2, '#252c39', 0.2);
-    rect(18, 41, 3, 6, '#557342');
-    rect(11, 46, 18, 14, '#c56832');
-    rect(8, 49, 24, 8, '#e18b39');
-    rect(13, 46, 4, 13, '#f0a647');
-    rect(23, 47, 3, 12, '#f0a647');
-    rect(12, 50, 4, 3, '#523347');
-    rect(24, 50, 4, 3, '#523347');
-    rect(17, 56, 7, 2, '#523347');
-    b.set(13, 51, '#ffd680');
-    b.set(25, 51, '#ffd680');
-    b.hline(18, 22, 56, '#ffd680');
-  } else if (kind === 'ghost') {
-    rect(15, 39, 10, 3, '#e0dae9');
-    rect(12, 42, 16, 15, '#e0dae9');
-    rect(14, 41, 11, 15, '#fff4ed');
-    rect(10, 47, 4, 4, '#e0dae9');
-    rect(26, 47, 4, 4, '#e0dae9');
-    for (const x of [12, 18, 24]) rect(x, 56, 4, 3, '#e0dae9');
-    rect(16, 46, 2, 3, '#574563');
-    rect(23, 46, 2, 3, '#574563');
-    rect(19, 51, 3, 2, '#574563');
   } else if (kind === 'wreath') {
     rect(12, 39, 16, 4, '#347653');
     rect(10, 43, 5, 10, '#245644');
@@ -102,15 +80,7 @@ export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
     rect(21, 55, 4, 4, '#c93945');
     rect(19, 54, 2, 4, '#f07368');
   } else {
-    rect(18, 51, 5, 6, '#47344f');
-    rect(10, 50, 9, 4, '#47344f');
-    rect(22, 50, 9, 4, '#47344f');
-    rect(7, 48, 4, 4, '#47344f');
-    rect(30, 48, 4, 4, '#47344f');
-    rect(13, 53, 3, 3, '#47344f');
-    rect(25, 53, 3, 3, '#47344f');
-    b.set(19, 52, '#f5b95f');
-    b.set(21, 52, '#f5b95f');
+    drawSaoJoaoProp(b, kind);
   }
   b.outline();
   return { buf: b, ax: 20, ay: 60 };

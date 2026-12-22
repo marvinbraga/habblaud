@@ -3,6 +3,7 @@
 // cinza-azulado escuro, 3–4 tons por material, luz vinda de cima/esquerda.
 import { mulberry32 } from '../../../../shared/hash';
 import { renderNativityScene } from '../../art/nativity';
+import { renderArraialScene } from '../../art/saojoao';
 import type { ExteriorProp } from '../layout/types';
 import { CAR_DIMS, type CarKind } from './traffic';
 
@@ -338,7 +339,7 @@ export function totemFromImage(a: { img: CanvasImageSource; w: number; h: number
 }
 
 export function propSprite(prop: ExteriorProp): PropSprite {
-  const key = prop.kind === 'lamp' || prop.kind === 'bench' || prop.kind === 'totem' || prop.kind === 'nativity' ? prop.kind : `${prop.kind}:${prop.seed % 7}`;
+  const key = prop.kind === 'lamp' || prop.kind === 'bench' || prop.kind === 'totem' || prop.kind === 'nativity' || prop.kind === 'arraial' ? prop.kind : `${prop.kind}:${prop.seed % 7}`;
   let s = cache.get(key);
   if (s) return s;
   switch (prop.kind) {
@@ -369,8 +370,9 @@ export function propSprite(prop: ExteriorProp): PropSprite {
     case 'parasol':
       s = parasolSprite(prop.seed % 7);
       break;
-    case 'nativity': {
-      const { buf, ax, ay } = renderNativityScene();
+    case 'nativity':
+    case 'arraial': {
+      const { buf, ax, ay } = prop.kind === 'nativity' ? renderNativityScene() : renderArraialScene();
       const [c, ctx] = makeCanvas(buf.w, buf.h);
       ctx.putImageData(new ImageData(buf.data, buf.w, buf.h), 0, 0);
       s = { canvas: c, ax, ay };

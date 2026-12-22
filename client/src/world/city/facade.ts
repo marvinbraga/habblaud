@@ -144,7 +144,7 @@ export function facadeModel(b: Pick<WorldBuildingPublic, 'floors' | 'state' | 't
   const litN = Math.round((count * litLevel) / LIT_LEVELS);
   const lit = order.slice(0, litN);
   const waiting = order.slice(litN, Math.min(count, litN + waitingN));
-  const theme: WorldTheme = b.theme === 'halloween' || b.theme === 'christmas' ? b.theme : 'none';
+  const theme: WorldTheme = b.theme === 'christmas' ? b.theme : 'none';
   return { side, variant, style: variant % FACADE_STYLES.length, drawn, plus, state, theme, discreet, litLevel, lit, waiting, height: facadeHeight(drawn) };
 }
 
@@ -689,7 +689,7 @@ function paintEntranceFromAbove(ctx: Ctx, g: Ctx, st: FacadeStyle, m: FacadeMode
   }
 }
 
-/** Enfeites do tema do dono: Halloween (abóboras, teias, morcegos, luz roxa) e Natal (neve, luzes, guirlanda, árvore). */
+/** Enfeites do tema do dono: Natal (neve, luzes, guirlanda, árvore, presépio). */
 function paintTheme(ctx: Ctx, g: Ctx, m: FacadeModel, groundTop: number): void {
   if (m.theme === 'none') {
     if (m.side === 'front') {
@@ -708,21 +708,18 @@ function paintTheme(ctx: Ctx, g: Ctx, m: FacadeModel, groundTop: number): void {
   const fw = FACADE.w;
   const R = FACADE.roof;
   const on = m.state === 'online';
-  const xmas = m.theme === 'christmas';
-  if (xmas) {
-    // neve no telhado e no beiral
-    ctx.fillStyle = '#f4f8fb';
-    for (let x = 2; x < fw - 2; x += 1) {
-      const k = Math.sin(x * 0.35) + Math.sin(x * 0.11);
-      if (k > -0.4) ctx.fillRect(x, 2, 1, 2 + (k > 0.8 ? 1 : 0));
-    }
-    ctx.fillRect(0, R - 6, fw, 2);
-    ctx.fillStyle = '#dbe6ee';
-    ctx.fillRect(0, R - 4, fw, 1);
-    for (let x = 6; x < fw - 6; x += 23) ctx.fillRect(x, 6 + (x % 7), 6, 2);
+  // neve no telhado e no beiral
+  ctx.fillStyle = '#f4f8fb';
+  for (let x = 2; x < fw - 2; x += 1) {
+    const k = Math.sin(x * 0.35) + Math.sin(x * 0.11);
+    if (k > -0.4) ctx.fillRect(x, 2, 1, 2 + (k > 0.8 ? 1 : 0));
   }
+  ctx.fillRect(0, R - 6, fw, 2);
+  ctx.fillStyle = '#dbe6ee';
+  ctx.fillRect(0, R - 4, fw, 1);
+  for (let x = 6; x < fw - 6; x += 23) ctx.fillRect(x, 6 + (x % 7), 6, 2);
   // fio de luzes sob o beiral (emissivo)
-  const colors = xmas ? ['#ff5a5a', '#ffd76a', '#6ad1ff', '#7be07b'] : ['#b06ae6', '#ff9a3c'];
+  const colors = ['#ff5a5a', '#ffd76a', '#6ad1ff', '#7be07b'];
   for (let x = 4, i = 0; x < fw - 2; x += 6, i++) {
     const y = R + (i % 2);
     rect(ctx, x, y - 1, 1, 1, '#2e3648');
@@ -735,52 +732,16 @@ function paintTheme(ctx: Ctx, g: Ctx, m: FacadeModel, groundTop: number): void {
       g.globalAlpha = 1;
     }
   }
-  if (!xmas) {
-    // teias nos cantos de cima e morcegos no beiral
-    ctx.strokeStyle = 'rgba(230,220,240,0.8)';
-    ctx.lineWidth = 1;
-    for (const side of [1, -1]) {
-      const x = side === 1 ? 3.5 : fw - 3.5;
-      const y = R + 0.5;
-      ctx.beginPath();
-      for (const [dx, dy] of [[9, 0], [7, 5], [0, 9]]) {
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + side * dx!, y + dy!);
-      }
-      ctx.moveTo(x + side * 4, y);
-      ctx.lineTo(x + side * 3, y + 3);
-      ctx.lineTo(x, y + 4);
-      ctx.stroke();
-    }
-    for (const x of [40, 132]) {
-      const y = R - 9;
-      rect(ctx, x, y, 3, 2, '#47344f');
-      rect(ctx, x - 3, y - 1, 3, 2, '#47344f');
-      rect(ctx, x + 3, y - 1, 3, 2, '#47344f');
-      rect(ctx, x + 1, y, 1, 1, '#f5b95f');
-    }
-  }
   const base = m.height - 2;
   if (m.side === 'front') {
-    if (xmas) {
-      // festão sobre a porta e árvore ao lado da entrada
-      paintGarland(ctx, g, fw / 2 - 19, groundTop + 6, 38, on);
-      drawSeasonal(ctx, 'tree', fw - 30, base + 2);
-      drawSeasonal(ctx, 'nativity', 26, base + 2);
-    } else {
-      drawSeasonal(ctx, 'pumpkin', fw / 2 - 28, base + 2);
-      drawSeasonal(ctx, 'pumpkin', fw / 2 + 28, base + 2);
-      if (m.drawn > 0) drawSeasonal(ctx, 'ghost', 30, groundTop + 6);
-    }
+    // festão sobre a porta, árvore e presépio ao lado da entrada
+    paintGarland(ctx, g, fw / 2 - 19, groundTop + 6, 38, on);
+    drawSeasonal(ctx, 'tree', fw - 30, base + 2);
+    drawSeasonal(ctx, 'nativity', 26, base + 2);
   } else {
     // nos fundos, o enfeite fica junto à porta de serviço
-    if (xmas) {
-      paintGarland(ctx, g, fw / 2 - 10, groundTop + 6, 20, on);
-      drawSeasonal(ctx, 'tree', fw / 2 + 30, base + 2);
-    } else {
-      drawSeasonal(ctx, 'pumpkin', fw / 2 - 22, base + 2);
-      drawSeasonal(ctx, 'pumpkin', fw / 2 + 22, base + 2);
-    }
+    paintGarland(ctx, g, fw / 2 - 10, groundTop + 6, 20, on);
+    drawSeasonal(ctx, 'tree', fw / 2 + 30, base + 2);
   }
 }
 

@@ -458,12 +458,14 @@ um **chip colorido com a letra da conta** (C, D…).
 
 Em **Configurações → Aparência → Tema do escritório**, escolha:
 
-- **Automático** (padrão): segue o calendário, na hora local. Halloween de 1º a 31 de outubro, Natal de 1º de
+- **Automático** (padrão): segue o calendário, na hora local. São João de 1º a 30 de junho, Natal de 1º de
   novembro a 26 de dezembro e, no resto do ano, o visual original.
 - **Nenhum**: sempre o visual original.
 - **Natal**: o nascimento de Jesus. Um presépio grande ao lado da entrada (a Sagrada Família, o anjo, o pastor e os reis
   magos) e presépios pequenos nas salas, com a estrela de Belém, velas, flores, guirlandas, árvores e luzes quentes.
-- **Halloween**: abóboras, fantasmas decorativos, teias, morcegos, luzes roxas, tapetes temáticos e acessórios de fantasia.
+- **São João**: as Festas Juninas. Ao lado da entrada, um arraial com o mastro de São João Batista, a fogueira, o casal da
+  quadrilha e a barraca de comidas; dentro, bandeirinhas, balões, mastros, milho, manjerico e os personagens de chapéu de
+  palha ou de vaqueiro nordestino. No Habblaud World, que não tem este tema, o seu prédio aparece sem enfeites.
 
 A troca é imediata e a escolha fica salva neste navegador. Os temas preservam os caminhos,
 as atividades e as animações dos agentes. O ciclo dia/noite continua sendo uma opção independente.
@@ -471,7 +473,7 @@ as atividades e as animações dos agentes. O ciclo dia/noite continua sendo uma
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Escritório no tema Natal: presépio com a Sagrada Família ao lado da entrada, presépios pequenos nas salas, guirlandas e luzes nas paredes e tapetes azuis com estrelas" /></td>
-    <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Escritório no tema Halloween: abóboras e fantasmas no lugar das plantas, teias e morcegos nas paredes, tapetes roxos e personagens fantasiados" /></td>
+    <td width="50%"><img src="docs/screenshots/seasonal-saojoao.png" alt="Escritório no tema São João: arraial com mastro, fogueira e barraca ao lado da entrada, bandeirinhas nas paredes, tapetes cor de terra e personagens de chapéu de palha e de vaqueiro" /></td>
   </tr>
 </table>
 

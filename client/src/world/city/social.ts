@@ -752,7 +752,7 @@ export class CitySocial implements CityFx {
       const p = heartAt(f, now);
       if (p) this.drawHeart(ctx, p.x, p.y, p.scale, p.alpha, f.broken === true, night);
     }
-    // a praça de noite: as placas acesas por trás, as lampadazinhas das bandeirinhas e as abóboras brilhando
+    // a praça de noite: as placas acesas por trás, as lampadazinhas das bandeirinhas e as fogueiras brilhando
     if (night > 0.15) this.plazaLights(ctx, now, view, night);
     this.confetti.draw(ctx, view.x0, view.y0, view.x1, view.y1, now);
     this.fireworks.draw(ctx, now, view, night);
@@ -777,9 +777,9 @@ export class CitySocial implements CityFx {
     const reached = this.goal(now)?.reached ?? 0;
     if (reached >= 1) {
       for (const [x0, y0, x1, y1] of BUNTING) if (inView(x0, y0 - 4, x1 - x0, 34)) drawBuntingLights(ctx, x0, y0, x1, y1, now, night);
-      if (ornamentFor(new Date()) === 'halloween') {
-        for (const s of seasonalSpots('halloween')) {
-          if (s.kind !== 'pumpkin' || !inView(s.x - 20, s.y - 30, 40, 40)) continue;
+      if (ornamentFor(new Date()) === 'saojoao') {
+        for (const s of seasonalSpots('saojoao')) {
+          if (s.kind !== 'bonfire' || !inView(s.x - 20, s.y - 30, 40, 40)) continue;
           const flicker = 0.75 + 0.25 * Math.sin(now / 90 + s.x);
           const g = ctx.createRadialGradient(s.x, s.y - 10, 0, s.x, s.y - 10, 18);
           g.addColorStop(0, `rgba(255,150,40,${(0.32 * night * flicker).toFixed(3)})`);

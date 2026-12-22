@@ -66,19 +66,23 @@ describe('WorldSettingsStore', () => {
   it('tema: fica no world.json com ou sem sessão e sobrevive a sair; só o tema não é arquivo estragado', () => {
     const { file, store: s } = store();
     expect(s.getTheme()).toBe('auto');
-    s.setTheme('halloween');
-    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ theme: 'halloween' });
+    s.setTheme('saojoao');
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ theme: 'saojoao' });
     if (HAS_POSIX_MODES) expect(statSync(file).mode & 0o777).toBe(0o600);
     s.save(SESSION);
-    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ ...SESSION, updatedAt: 1_000, theme: 'halloween' });
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ ...SESSION, updatedAt: 1_000, theme: 'saojoao' });
     s.clear();
     expect(s.get()).toBeUndefined();
-    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ theme: 'halloween' });
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ theme: 'saojoao' });
     setQuiet(false);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const again = new WorldSettingsStore(file);
     expect(again.load()).toBeUndefined();
-    expect(again.getTheme()).toBe('halloween');
+    expect(again.getTheme()).toBe('saojoao');
+    // o tema antigo, que saiu, volta para o automático
+    writeFileSync(file, JSON.stringify({ theme: 'halloween' }), { mode: 0o600 });
+    again.load();
+    expect(again.getTheme()).toBe('auto');
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
     // De volta ao automático e sem sessão: o arquivo some.

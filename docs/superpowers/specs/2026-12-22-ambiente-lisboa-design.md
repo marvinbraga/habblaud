@@ -63,7 +63,7 @@ Animações (água e veleiros) respeitam "reduzir movimento" e a economia de ene
 
 ## Convivência com os temas sazonais
 
-Natal e Halloween continuam por cima de Lisboa. No automático, o Natal vale até 26 de dezembro e muda tapetes e
+Natal e São João continuam por cima de Lisboa. No automático, o Natal vale até 26 de dezembro e muda tapetes e
 paredes. Para ver as cores puras da zntech antes disso, o tema precisa estar em "Nenhum".
 
 ## Verificação

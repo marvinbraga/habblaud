@@ -16,7 +16,7 @@ do meio (0.**3**.0).
   da cidade: dez paletas para as salas (de azulejo e terracota a amarelo-bonde e jacarandá), mesas, cadeiras, sofás e
   poltronas em azul-marinho e laranja, copa e banheiros com azulejos azuis e brancos e, do lado de fora, casario,
   calçada portuguesa, bonde amarelo e a margem do Tejo. **Padrão** mantém o visual de sempre. A escolha fica neste
-  navegador e recarrega a página; os temas de Natal e Halloween continuam por cima, e as visitas do Habblaud World
+  navegador e recarrega a página; os temas de Natal e São João continuam por cima, e as visitas do Habblaud World
   mostram os prédios no visual original.
 - **Nome da sua empresa no topo:** um `wordmark.png` opcional em `~/.habblaud/brand/` troca o nome "Habblaud" ao lado do
   ícone, na barra superior e na tela de abertura.
@@ -27,6 +27,13 @@ do meio (0.**3**.0).
 
 ### Alterado
 
+- **O tema São João entra no lugar do Halloween.** No automático, vale em junho, e outubro fica com o visual original. Ao
+  lado da entrada, um arraial com o mastro de São João Batista, a fogueira (acesa à noite), o casal da quadrilha e a
+  barraca de comidas; dentro, bandeirinhas, balões, mastros, barracas, milho, manjerico e tapetes cor de terra; e os
+  personagens usam chapéu de palha ou de vaqueiro nordestino. A praça do Habblaud World também ganha o arraial em junho.
+  Quem tinha escolhido Halloween volta para o automático.
+- **Habblaud World:** o protocolo não tem o tema São João, então o seu prédio vai sem enfeites (`none`) quando ele está em
+  vigor, e o tema `halloween` não é mais enviado. Os prédios de outras pessoas com Halloween aparecem aqui sem enfeites.
 - **O Natal agora é o nascimento de Jesus.** O tema ganhou um presépio grande ao lado da entrada (Jesus na manjedoura, Maria,
   José, o anjo, o pastor, os três reis magos, o boi, o jumento e as ovelhas), iluminado à noite, e presépios pequenos nas
   salas, com a estrela de Belém, velas e flores. Saíram os gorros dos personagens e os presentes, e os tapetes passaram de

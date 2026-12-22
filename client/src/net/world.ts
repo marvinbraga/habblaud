@@ -527,7 +527,7 @@ interface FakeAccount {
 export const FAKE_UPLINK: Readonly<WorldUplink> = {
   v: 1,
   version: '1.0.0',
-  theme: 'halloween',
+  theme: 'none',
   floors: [
     {
       id: 'f_8c1e5f7a2b',
@@ -748,7 +748,9 @@ export class FakeWorldApi implements WorldClient {
     const b = acc.building;
     if (!b || b.paused) return;
     const at = this.now();
-    const uplink: WorldUplink = { ...structuredClone(FAKE_UPLINK as WorldUplink), theme: seasonalThemeFor(this.theme, new Date(at)) };
+    // como em server/world/theme.ts: o São João não existe no protocolo e vai como `none`
+    const theme = seasonalThemeFor(this.theme, new Date(at));
+    const uplink: WorldUplink = { ...structuredClone(FAKE_UPLINK as WorldUplink), theme: theme === 'saojoao' ? 'none' : theme };
     const bytes = uplinkBytes(uplink);
     const ack: WorldUplinkAck = this.rejectCode ? { ok: false, error: this.rejectCode, at } : { ok: true, at, bytes };
     b.last = { at, bytes, uplink, ack };

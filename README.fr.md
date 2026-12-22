@@ -478,12 +478,15 @@ suivante (permission ou question) · `O` ou `0` vue d'ensemble · `Esc` effacer 
 
 Dans **Réglages → Apparence → Thème du bureau**, choisissez :
 
-- **Automatique** (par défaut) : suit le calendrier, à l'heure locale. Halloween du 1er au 31 octobre, Noël du
+- **Automatique** (par défaut) : suit le calendrier, à l'heure locale. Saint-Jean du 1er au 30 juin, Noël du
   1er novembre au 26 décembre et, le reste de l'année, l'apparence d'origine.
 - **Aucun** : toujours l'apparence d'origine.
 - **Noël** : la naissance de Jésus. Une grande crèche près de l'entrée (la Sainte Famille, l'ange, le berger et les rois
   mages) et de petites crèches dans les salles, avec l'étoile de Bethléem, des bougies, des fleurs, des guirlandes, des sapins et des lumières chaudes.
-- **Halloween** : citrouilles, fantômes décoratifs, toiles d'araignée, chauves-souris, lumières violettes, tapis thématiques et accessoires de déguisement.
+- **Saint-Jean** (São João) : les fêtes de juin du Brésil. Près de l'entrée, une kermesse avec le mât de saint Jean-Baptiste,
+  le feu de joie, un couple de danseurs et le stand de nourriture ; à l'intérieur, fanions, ballons en papier, mâts, maïs,
+  basilic et personnages en chapeau de paille ou de vacher du Nordeste. Habblaud World n'a pas ce thème : votre immeuble
+  y apparaît sans décorations.
 
 Le changement est immédiat et le choix est enregistré dans ce navigateur. Les thèmes conservent les trajets,
 les activités et les animations des agents. Le cycle jour/nuit reste une option indépendante.
@@ -491,7 +494,7 @@ les activités et les animations des agents. Le cycle jour/nuit reste une option
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Le bureau avec le thème Noël : crèche avec la Sainte Famille près de l'entrée, petites crèches dans les salles, guirlandes et lumières aux murs et tapis bleus étoilés" /></td>
-    <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Le bureau avec le thème Halloween : citrouilles et fantômes à la place des plantes, toiles d'araignée et chauves-souris aux murs, tapis violets et personnages déguisés" /></td>
+    <td width="50%"><img src="docs/screenshots/seasonal-saojoao.png" alt="Le bureau avec le thème Saint-Jean : kermesse avec le mât du saint, le feu et le stand de nourriture près de l'entrée, fanions aux murs, tapis couleur terre et personnages en chapeau de paille et de vacher" /></td>
   </tr>
 </table>
 

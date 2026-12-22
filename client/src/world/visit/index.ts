@@ -214,7 +214,7 @@ export function createVisitScene(o: VisitSceneOptions): VisitScene {
     const t = d.building.theme;
     if (t !== theme) {
       theme = t;
-      world.setOptions({ ...o.options(), theme: t === 'halloween' || t === 'christmas' ? t : 'none' });
+      world.setOptions({ ...o.options(), theme: t === 'christmas' ? t : 'none' });
     }
     const p = visitPanel(d);
     setHidden(emptyNote, !p.empty);

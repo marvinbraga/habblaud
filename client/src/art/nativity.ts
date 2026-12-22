@@ -22,7 +22,7 @@ function star(b: PixelBuf, x: number, y: number, r: number): void {
 }
 
 /** Auréola: um aro dourado em volta da cabeça de 4 px que começa em (x, y). */
-function halo(b: PixelBuf, x: number, y: number): void {
+export function halo(b: PixelBuf, x: number, y: number): void {
   b.hline(x, x + 3, y - 3, GOLD);
   b.set(x - 1, y - 2, GOLD);
   b.set(x + 4, y - 2, GOLD);
@@ -47,7 +47,7 @@ interface Robe {
 }
 
 /** Figura de pé (ou ajoelhada, com `body` menor), com a base em `y` e o centro em `cx`. */
-function figure(b: PixelBuf, cx: number, y: number, o: Robe): void {
+export function figure(b: PixelBuf, cx: number, y: number, o: Robe): void {
   const h = o.body ?? 14;
   const top = y - h;
   const skin = o.skin ?? SKIN;
@@ -114,7 +114,7 @@ function manger(b: PixelBuf, x: number, y: number): void {
   b.set(x - 1, y - 12, GOLD);
 }
 
-function sheep(b: PixelBuf, x: number, y: number, dir: 1 | -1): void {
+export function sheep(b: PixelBuf, x: number, y: number, dir: 1 | -1): void {
   b.rect(x - 4, y - 7, 8, 5, '#f6f1e6');
   b.hline(x - 3, x + 2, y - 8, '#ffffff');
   b.hline(x - 4, x + 3, y - 3, '#d8d0c0');

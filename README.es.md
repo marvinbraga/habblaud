@@ -475,13 +475,15 @@ mover · `+` `-` zoom · `?` ayuda.
 
 En **Configuración → Apariencia → Tema de la oficina**, elige:
 
-- **Automático** (por defecto): sigue el calendario, en la hora local. Halloween del 1 al 31 de octubre, Navidad del 1
+- **Automático** (por defecto): sigue el calendario, en la hora local. San Juan del 1 al 30 de junio, Navidad del 1
   de noviembre al 26 de diciembre y, el resto del año, el aspecto original.
 - **Ninguno**: siempre el aspecto original.
 - **Navidad**: el nacimiento de Jesús. Un belén grande junto a la entrada (la Sagrada Familia, el ángel, el pastor y los
   Reyes Magos) y belenes pequeños en las salas, con la estrella de Belén, velas, flores, guirnaldas, árboles y luces cálidas.
-- **Halloween**: calabazas, fantasmas decorativos, telarañas, murciélagos, luces moradas, alfombras temáticas y
-  accesorios de disfraz.
+- **San Juan** (São João): las fiestas juninas de Brasil. Junto a la entrada, una verbena con el mástil de San Juan Bautista,
+  la hoguera, una pareja de baile y el puesto de comida; dentro, banderines, globos de papel, mástiles, maíz, albahaca y
+  personajes con sombrero de paja o de vaquero del nordeste. Habblaud World no tiene este tema, así que allí tu edificio
+  aparece sin adornos.
 
 El cambio es inmediato y la elección queda guardada en este navegador. Los temas conservan los caminos,
 las actividades y las animaciones de los agentes. El ciclo día/noche sigue siendo una opción independiente.
@@ -489,7 +491,7 @@ las actividades y las animaciones de los agentes. El ciclo día/noche sigue sien
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/seasonal-christmas.png" alt="Oficina con el tema Navidad: belén con la Sagrada Familia junto a la entrada, belenes pequeños en las salas, guirnaldas y luces en las paredes y alfombras azules con estrellas" /></td>
-    <td width="50%"><img src="docs/screenshots/seasonal-halloween.png" alt="Oficina con el tema Halloween: calabazas y fantasmas en lugar de las plantas, telarañas y murciélagos en las paredes, alfombras moradas y personajes disfrazados" /></td>
+    <td width="50%"><img src="docs/screenshots/seasonal-saojoao.png" alt="Oficina con el tema San Juan: verbena con el mástil del santo, la hoguera y el puesto de comida junto a la entrada, banderines en las paredes, alfombras color tierra y personajes con sombrero de paja y de vaquero" /></td>
   </tr>
 </table>
 

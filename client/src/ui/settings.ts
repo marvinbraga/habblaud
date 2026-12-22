@@ -154,14 +154,14 @@ export class SettingsPopover implements UiComponent {
     this.daylight.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: céu, luzes e sol nas janelas seguem a hora local.') }));
     this.theme = segmented<UiPrefs['theme']>(
       tr('Tema do escritório'),
-      [['auto', tr('Automático')], ['none', tr('Nenhum')], ['christmas', tr('Natal')], ['halloween', tr('Halloween')]],
+      [['auto', tr('Automático')], ['none', tr('Nenhum')], ['christmas', tr('Natal')], ['saojoao', tr('São João')]],
       (v) => {
         ctx.updatePrefs({ theme: v });
         // Com o World ligado e a conta aprovada, o tema também vai para o prédio (clicar de novo reenvia).
         void this.world.onThemePicked(v);
       },
     );
-    this.theme.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.') }));
+    this.theme.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: São João em junho e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.') }));
     this.ambience = segmented<UiPrefs['ambience']>(
       tr('Ambiente'),
       [
@@ -176,7 +176,7 @@ export class SettingsPopover implements UiComponent {
       },
     );
     this.ambience.row.append(
-      h('span', { class: 'ui-set__hint ui-set__hint--multiline', text: tr('Lisboa: salas, móveis e área externa nas cores da cidade. Vale só neste navegador, e os temas de Natal e Halloween continuam por cima.\nAo mudar o ambiente, a página será recarregada.') }),
+      h('span', { class: 'ui-set__hint ui-set__hint--multiline', text: tr('Lisboa: salas, móveis e área externa nas cores da cidade. Vale só neste navegador, e os temas de Natal e São João continuam por cima.\nAo mudar o ambiente, a página será recarregada.') }),
     );
     this.coreLayout = segmented<UiPrefs['coreLayout']>(
       tr('Layout do escritório'),

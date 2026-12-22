@@ -451,8 +451,8 @@ describe('FakeWorldApi: prédio', () => {
     const st = await api.status();
     expect(st.ok && st.data.building).toMatchObject({ connected: true, paused: false, floors: 2, agents: 3, lastUplinkAt: OCT, lastAck: { ok: true }, visitors: 0 });
     const last = await api.lastUplink();
-    const bytes = uplinkBytes({ ...FAKE_UPLINK, theme: 'halloween' });
-    expect(last.ok && last.data).toEqual({ at: OCT, bytes, uplink: { ...FAKE_UPLINK, theme: 'halloween' }, ack: { ok: true, at: OCT, bytes } });
+    const bytes = uplinkBytes({ ...FAKE_UPLINK, theme: 'none' });
+    expect(last.ok && last.data).toEqual({ at: OCT, bytes, uplink: { ...FAKE_UPLINK, theme: 'none' }, ack: { ok: true, at: OCT, bytes } });
     // Fora de outubro, o automático manda o visual original.
     const july = await new FakeWorldApi({ state: 'approved', delayMs: 0, now: () => JULY }).lastUplink();
     expect(july.ok && july.data?.uplink.theme).toBe('none');
@@ -541,9 +541,9 @@ describe('FakeWorldApi: prédio', () => {
     expect((await api.status()).ok && (await api.status()).ok).toBe(true);
     const before = await api.status();
     expect(before.ok && before.data.theme).toBeUndefined();
-    await api.setTheme('halloween');
+    await api.setTheme('saojoao');
     const after = await api.status();
-    expect(after.ok && after.data.theme).toBe('halloween');
+    expect(after.ok && after.data.theme).toBe('saojoao');
   });
 
   it('conexão caída: reconectando até retomar; sair da conta tira o prédio do meta', async () => {
@@ -583,7 +583,7 @@ describe('conta e dados (Fase 6)', () => {
 
   it('FakeWorldApi: excluir a conta pede o código; o certo tira a conta e deixa o aviso; exportar uma vez por dia', async () => {
     const api = new FakeWorldApi({ delayMs: 0, state: 'approved' });
-    await api.setTheme('halloween');
+    await api.setTheme('saojoao');
     const data = await api.exportData();
     expect(data.ok && JSON.parse(data.data)).toMatchObject({ account: { email: FAKE_EMAIL }, player: { name: 'Pixel Dev' } });
     expect(await api.exportData()).toMatchObject({ ok: false, code: 'rate_limited' });

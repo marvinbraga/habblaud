@@ -17,7 +17,7 @@ export interface WorldOptions {
   dayNight: boolean;
   /** (Opcional, aditivo) Ciclo dia/noite: automático, sempre dia ou sempre noite. Vale sobre `dayNight`. */
   daylight?: DaylightMode;
-  /** Tema visual: automático (segue o calendário; ver seasonalThemeFor), nenhum, Natal ou Halloween. */
+  /** Tema visual: automático (segue o calendário; ver seasonalThemeFor), nenhum, Natal ou São João. */
   theme?: OfficeTheme;
   /**
    * (Opcional, aditivo) Economia de energia: o cenário é desenhado em densidade 1 e ampliado; nomes e balões continuam
@@ -32,17 +32,17 @@ export interface WorldOptions {
 export type CoreLayout = 'full' | 'compact' | 'individual';
 
 /** Tema que o renderer desenha: o escritório original ('none') ou um dos sazonais. */
-export type SeasonalTheme = 'none' | 'christmas' | 'halloween';
+export type SeasonalTheme = 'none' | 'christmas' | 'saojoao';
 export type OfficeTheme = 'auto' | SeasonalTheme;
 
 /**
- * Tema desenhado numa data (hora local). No automático: Halloween de 1º a 31 de outubro, Natal de 1º de novembro a
+ * Tema desenhado numa data (hora local). No automático: São João de 1º a 30 de junho, Natal de 1º de novembro a
  * 26 de dezembro e, no resto do ano, o escritório original.
  */
 export function seasonalThemeFor(theme: OfficeTheme | undefined, date: Date): SeasonalTheme {
   if (theme && theme !== 'auto') return theme;
   const month = date.getMonth();
-  if (month === 9) return 'halloween';
+  if (month === 5) return 'saojoao';
   if (month === 10 || (month === 11 && date.getDate() <= 26)) return 'christmas';
   return 'none';
 }

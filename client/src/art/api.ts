@@ -134,7 +134,7 @@ export interface CharacterFrameRequest {
   /** Para poses que podem ser em pé ou sentado (raise_hand, read, talk). */
   seated?: boolean;
   /** Acessório sazonal; ausente mantém a aparência original. */
-  costume?: 'witch' | 'pumpkin' | 'vampire';
+  costume?: 'straw_hat' | 'vaqueiro';
 }
 
 export type FurnitureKind =

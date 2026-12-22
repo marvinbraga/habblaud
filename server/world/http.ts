@@ -238,7 +238,7 @@ export function createWorldRoutes(service: WorldService, viewer?: WorldViewer, s
       account: true,
       run: async (req, res) => {
         const b = await readBody(req);
-        if (!isWorldThemeChoice(b.theme)) throw new BodyError(422, 'invalid', tr('esperado {theme: "auto", "none", "halloween" ou "christmas"}'));
+        if (!isWorldThemeChoice(b.theme)) throw new BodyError(422, 'invalid', tr('esperado {theme: "auto", "none", "christmas" ou "saojoao"}'));
         sendOutcome(res, service.setTheme(b.theme));
       },
     },

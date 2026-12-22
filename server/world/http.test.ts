@@ -793,15 +793,15 @@ describe('o prédio no mundo (uplink) pelas rotas', () => {
 
   it('sem conta: tema grava, pausa e retomada pedem a conta, última remessa vazia', async () => {
     const s = await start({ uplink: true });
-    expect((await call(s.base, 'PUT', '/api/world/theme', { theme: 'halloween' })).body).toEqual({ theme: 'halloween' });
-    expect(JSON.parse(readFileSync(s.file, 'utf8'))).toEqual({ theme: 'halloween' });
+    expect((await call(s.base, 'PUT', '/api/world/theme', { theme: 'saojoao' })).body).toEqual({ theme: 'saojoao' });
+    expect(JSON.parse(readFileSync(s.file, 'utf8'))).toEqual({ theme: 'saojoao' });
     for (const path of ['/api/world/pause', '/api/world/resume', '/api/world/leave', '/api/world/join']) {
       const r = await call(s.base, 'POST', path, {});
       expect(r.status, path).toBe(401);
       expect(r.body.error.code).toBe('not_logged_in');
     }
     expect((await call(s.base, 'GET', '/api/world/last-uplink')).body).toEqual({});
-    expect((await call(s.base, 'GET', '/api/world/status')).body).toEqual({ available: true, configured: true, state: 'logged_out', theme: 'halloween' });
+    expect((await call(s.base, 'GET', '/api/world/status')).body).toEqual({ available: true, configured: true, state: 'logged_out', theme: 'saojoao' });
   });
 
   it('aprovada sem personagem: sem building no status nem no snapshot', async () => {
@@ -982,7 +982,7 @@ describe('a cena Mundo pelas rotas (stream e comandos)', () => {
     expect((await call(s.base, 'POST', '/api/world/leave', {})).status).toBe(200);
     const atLeave = w.ws.uplinks.length;
     const fromLeave = second.messages.length;
-    expect((await call(s.base, 'PUT', '/api/world/theme', { theme: 'halloween' })).status).toBe(200);
+    expect((await call(s.base, 'PUT', '/api/world/theme', { theme: 'saojoao' })).status).toBe(200);
     await sleep(250);
     expect(w.ws.uplinks).toHaveLength(atLeave);
     expect(second.open).toBe(true);
@@ -1073,7 +1073,7 @@ describe('a conta e os dados (Fase 6)', () => {
     seen.length = 0;
     const { s, w } = await approved();
     // Um tema escolhido: sair da conta o deixaria no world.json; excluir apaga o arquivo inteiro.
-    await call(s.base, 'PUT', '/api/world/theme', { theme: 'halloween' });
+    await call(s.base, 'PUT', '/api/world/theme', { theme: 'saojoao' });
     const token = s.store.get()!.token;
 
     const asked = await call(s.base, 'POST', '/api/world/delete-account', {});

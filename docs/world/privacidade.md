@@ -66,7 +66,7 @@ O pacote do prédio tem estes campos e mais nenhum (o formato exato está em
 | --- | --- | --- |
 | `v` | Versão do formato do pacote (`1`) | Compatibilidade |
 | `version` | Versão do Habblaud (`1.0.0`) | Compatibilidade do protocolo |
-| `theme` | `none`, `halloween` ou `christmas`, já resolvido: o "Automático" vira o tema do calendário (Halloween em outubro, Natal de 1º de novembro a 26 de dezembro), pela data do computador (no Docker, UTC) | O prédio e o interior com o seu tema |
+| `theme` | `none` ou `christmas`, já resolvido: o "Automático" vira o tema do calendário (Natal de 1º de novembro a 26 de dezembro). O tema São João é só deste Habblaud e vai como `none` (o formato também aceita `halloween`, que daqui não sai mais), pela data do computador (no Docker, UTC) | O prédio e o interior com o seu tema |
 | `floors` | Um andar por sala com alguém presente, em ordem embaralhada | Altura do prédio e as salas do interior |
 | `id` (do andar) | Um id aleatório por sala (`f_` e 10 caracteres), que não vem do caminho da pasta, **troca a cada 24 h** (com sorteio de ±6 h) e troca também quando a sala some e volta ou quando o Habblaud reinicia. Sem horário nenhum | Quem visita hoje e amanhã não sabe se é o mesmo projeto |
 | `agents` (do andar) | Um por agente principal ou subagente trabalhando, esperando, à toa ou de olho num shell | O personagem fazendo a coisa certa na mesa certa |
@@ -92,7 +92,7 @@ pacote inteiro se aparecer qualquer campo fora da lista.
 {
   "v": 1,
   "version": "1.0.0",
-  "theme": "halloween",
+  "theme": "none",
   "floors": [
     {
       "id": "f_8c1e5f7a2b",

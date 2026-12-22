@@ -157,10 +157,10 @@ describe('a meta da cidade', () => {
     expect(cityHallView({ lit: 42, tokensBand: 5 })?.tokens).toBe('A cidade consumiu ≈ mais de 100 milhões de tokens esta semana');
   });
 
-  it('o enfeite da estação: abóboras em outubro, Natal em novembro e dezembro, festa no resto', () => {
-    expect(ornamentFor(new Date(2026, 9, 15))).toBe('halloween');
+  it('o enfeite da estação: São João em junho, Natal em novembro e dezembro, festa no resto', () => {
+    expect(ornamentFor(new Date(2026, 5, 24))).toBe('saojoao');
     expect(ornamentFor(new Date(2026, 11, 1))).toBe('christmas');
-    expect(ornamentFor(new Date(2026, 5, 1))).toBe('party');
+    expect(ornamentFor(new Date(2026, 9, 15))).toBe('party');
   });
 });
 

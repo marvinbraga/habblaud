@@ -159,7 +159,7 @@ export type LisbonPropKind = 'house' | 'jacaranda' | 'olive' | 'kiosk';
 
 /** Elemento decorativo externo (árvore, arbusto, poste...) desenhado pelo próprio mundo. */
 export interface ExteriorProp {
-  kind: 'tree' | 'pine' | 'bush' | 'flowers' | 'lamp' | 'bench' | 'rock' | 'hedge' | 'parasol' | 'totem' | 'paving' | 'nativity' | LisbonPropKind;
+  kind: 'tree' | 'pine' | 'bush' | 'flowers' | 'lamp' | 'bench' | 'rock' | 'hedge' | 'parasol' | 'totem' | 'paving' | 'nativity' | 'arraial' | LisbonPropKind;
   /** px de mundo: ponto central inferior (base). */
   x: number;
   y: number;

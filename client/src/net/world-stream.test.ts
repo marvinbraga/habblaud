@@ -225,7 +225,7 @@ describe('FakeWorldStream (modo demonstração)', () => {
     expect(mine.owner).toMatchObject({ id: FAKE_ME.id, name: 'Pixel Dev' });
     expect(door).toEqual(lotDoor({ x: 3, y: 1 }).front);
     expect(isWalkable(door.x, door.y, () => true)).toBe(true);
-    expect(new Set(b.map((x) => x.theme))).toEqual(new Set(['none', 'halloween', 'christmas']));
+    expect(new Set(b.map((x) => x.theme))).toEqual(new Set(['none', 'christmas']));
     expect(b.some((x) => x.state === 'away')).toBe(true);
     expect(b.some((x) => !x.agents)).toBe(true);
     expect(b.some((x) => x.floors > 12)).toBe(true);

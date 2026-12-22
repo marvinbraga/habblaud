@@ -3,8 +3,25 @@ import type { CharacterFrameRequest, FurnitureKind, Sprite, WallStyle } from '..
 import { mix } from '../../art/core/color';
 import { hash32 } from '../../../../shared/hash';
 import { renderSeasonalProp, type SeasonalProp } from '../../art/seasonal';
+import { FLAG_COLORS } from '../../art/saojoao';
 import type { SeasonalTheme } from '../api';
 import type { AreaLayout, FurniturePlacement, WallSegment } from '../layout/types';
+
+/** O que muda de um tema para o outro: tema novo sem uma destas partes não compila. */
+interface Look {
+  rug: string;
+  rugMotif: string;
+  wallTint: string;
+  wallTrim: string;
+  elevator: SeasonalProp;
+  glow: string;
+  bulb: string;
+}
+
+const LOOKS: Readonly<Record<Exclude<SeasonalTheme, 'none'>, Look>> = {
+  christmas: { rug: '#2c4a7c', rugMotif: '#ddb66e', wallTint: '#ffe3b4', wallTrim: '#4e7756', elevator: 'wreath', glow: '#ffd58b', bulb: '#ffe4a9' },
+  saojoao: { rug: '#b4532f', rugMotif: '#f7d774', wallTint: '#ffd9a0', wallTrim: '#a5602f', elevator: 'balloon', glow: '#ffbd6b', bulb: '#ffe0a0' },
+};
 
 const sprites = new Map<SeasonalProp, Sprite>();
 function prop(kind: SeasonalProp): Sprite {
@@ -21,7 +38,7 @@ function prop(kind: SeasonalProp): Sprite {
 }
 
 export function seasonalCostume(theme: SeasonalTheme, seed: number): CharacterFrameRequest['costume'] {
-  if (theme === 'halloween') return (['witch', 'pumpkin', 'vampire'] as const)[(seed >>> 0) % 3];
+  if (theme === 'saojoao') return (['straw_hat', 'vaqueiro'] as const)[(seed >>> 0) % 2];
   return undefined;
 }
 
@@ -29,15 +46,15 @@ export function seasonalCostume(theme: SeasonalTheme, seed: number): CharacterFr
 export function seasonalFurniture(theme: SeasonalTheme, kind: FurnitureKind, area: AreaLayout, seed: number): Sprite | null {
   if (theme === 'none' || area.kind === 'restroom') return null;
   if (kind === 'plant_tall') {
-    const spot = theme === 'christmas' ? nativitySpot(area) : area.furniture.find((f) => f.kind === 'plant_tall');
+    const spot = clearSpot(area);
     if (!spot || hash32(spot.id) !== seed) return null;
   }
   const k = seasonalPropKind(theme, kind, area, seed);
   return k && prop(k);
 }
 
-/** O vaso alto com menos móveis na frente (até 2 tiles ao sul): nada deve tapar o Menino Jesus. Empate: o primeiro. */
-export function nativitySpot(area: AreaLayout): FurniturePlacement | undefined {
+/** O vaso alto com menos móveis na frente (até 2 tiles ao sul): nada deve tapar o Menino Jesus nem a bandeira de São João. Empate: o primeiro. */
+export function clearSpot(area: AreaLayout): FurniturePlacement | undefined {
   let best: FurniturePlacement | undefined;
   let least = Infinity;
   for (const p of area.furniture) {
@@ -48,24 +65,29 @@ export function nativitySpot(area: AreaLayout): FurniturePlacement | undefined {
   return best;
 }
 
-/** Enfeite que entra no lugar de um vaso. No Natal: presépio (na copa e no corredor, a árvore), velas e flores. */
+/** Enfeite que entra no lugar de um vaso. No Natal: presépio (na copa e no corredor, a árvore), velas e flores. No São João: o mastro
+ * do santo (na copa e no lounge, a barraca; no corredor, a fogueira), milho e manjerico. */
 export function seasonalPropKind(theme: SeasonalTheme, kind: FurnitureKind, area: AreaLayout, seed: number): SeasonalProp | null {
   if (theme === 'none') return null;
   if (kind === 'plant_tall') {
     if (theme === 'christmas') return area.kind === 'cafe' || area.kind === 'corridor' ? 'tree' : 'nativity';
-    return seed % 3 === 0 ? 'ghost' : 'pumpkin';
+    if (area.kind === 'cafe' || area.kind === 'lounge') return 'stall';
+    return area.kind === 'corridor' ? 'bonfire' : 'mast';
   }
-  if (kind === 'plant_small') return theme === 'halloween' ? 'pumpkin' : seed % 2 === 0 ? 'candle' : 'poinsettia';
+  if (kind === 'plant_small') {
+    const pair = theme === 'christmas' ? (['candle', 'poinsettia'] as const) : (['corn', 'manjerico'] as const);
+    return pair[seed % 2 === 0 ? 0 : 1];
+  }
   return null;
 }
 
 export function seasonalRugColor(theme: SeasonalTheme, original: string): string {
-  return theme === 'christmas' ? '#2c4a7c' : theme === 'halloween' ? '#60416f' : original;
+  return theme === 'none' ? original : LOOKS[theme].rug;
 }
 
 export function seasonalWallStyle(theme: SeasonalTheme, original: WallStyle): WallStyle {
   if (theme === 'none' || original.pattern === 'glass') return original;
-  return { ...original, base: mix(original.base, theme === 'christmas' ? '#ffe3b4' : '#bc97d1', 0.18), trim: theme === 'christmas' ? '#4e7756' : '#725486' };
+  return { ...original, base: mix(original.base, LOOKS[theme].wallTint, 0.18), trim: LOOKS[theme].wallTrim };
 }
 
 /** Motivos de tapete (cacheados junto com o piso). */
@@ -74,7 +96,7 @@ export function decorateSeasonalRug(ctx: CanvasRenderingContext2D, theme: Season
   const x = Math.round(rug.x), y = Math.round(rug.y), w = Math.floor(rug.w), h = Math.floor(rug.h);
   if (w < 25 || h < 16) return;
   ctx.save();
-  ctx.fillStyle = theme === 'christmas' ? '#ddb66e' : '#e5a457';
+  ctx.fillStyle = LOOKS[theme].rugMotif;
   ctx.fillRect(x + 4, y + 4, w - 8, 1);
   ctx.fillRect(x + 4, y + h - 5, w - 8, 1);
   for (let cx = x + 14; cx < x + w - 10; cx += 28) {
@@ -87,12 +109,12 @@ export function decorateSeasonalRug(ctx: CanvasRenderingContext2D, theme: Season
         ctx.fillRect(cx + d, cy - d, 1, 1);
       }
     } else {
-      ctx.fillRect(cx - 3, cy - 2, 7, 5);
-      ctx.fillRect(cx, cy - 4, 1, 2);
-      ctx.fillStyle = '#60416f';
-      ctx.fillRect(cx - 2, cy - 1, 1, 1);
-      ctx.fillRect(cx + 2, cy - 1, 1, 1);
-      ctx.fillStyle = '#e5a457';
+      // fogueirinha: a chama sobre a lenha cruzada
+      ctx.fillRect(cx, cy - 5, 1, 2);
+      ctx.fillRect(cx - 1, cy - 3, 3, 2);
+      ctx.fillRect(cx - 2, cy - 1, 5, 2);
+      ctx.fillRect(cx - 4, cy + 2, 9, 1);
+      ctx.fillRect(cx - 3, cy + 4, 7, 1);
     }
   }
   ctx.restore();
@@ -106,57 +128,45 @@ export function decorateSeasonalWall(ctx: CanvasRenderingContext2D, theme: Seaso
   for (let x = x0; x < end; x++) {
     if (wall.doorways?.some((d) => x >= d.x - 1 && x < d.x + d.w + 1)) continue;
     const sag = Math.round(Math.sin(((x - x0) % 48) / 48 * Math.PI) * 3);
-    ctx.fillStyle = theme === 'christmas' ? '#347653' : '#584068';
-    ctx.fillRect(x, y + sag, 1, theme === 'christmas' ? 3 : 1);
+    if (theme === 'saojoao') {
+      // cordão de bandeirinhas (5 px, com o corte em V) a cada 7 px
+      const i = (x - x0) % 7;
+      ctx.fillStyle = '#f3ead6';
+      ctx.fillRect(x, y + sag, 1, 1);
+      if (i < 5) {
+        ctx.fillStyle = FLAG_COLORS[Math.floor((x - x0) / 7) % FLAG_COLORS.length]!;
+        ctx.fillRect(x, y + sag + 1, 1, 6 - (i === 2 ? 2 : i === 1 || i === 3 ? 1 : 0));
+      }
+      continue;
+    }
+    ctx.fillStyle = '#347653';
+    ctx.fillRect(x, y + sag, 1, 3);
     if ((x - x0) % 12 === 6) {
-      ctx.fillStyle = theme === 'christmas' ? '#f5d491' : '#eea24d';
+      ctx.fillStyle = '#f5d491';
       ctx.fillRect(x, y + sag + 3, 2, 3);
-      ctx.fillStyle = theme === 'christmas' ? '#fff0be' : '#ffd78a';
+      ctx.fillStyle = '#fff0be';
       ctx.fillRect(x, y + sag + 3, 1, 1);
-    }
-  }
-  if (theme === 'halloween') {
-    // Teias pequenas nos cantos; não cobrem os equipamentos.
-    ctx.strokeStyle = '#d6bfdd';
-    ctx.lineWidth = 1;
-    for (const side of [1, -1]) {
-      const x = side === 1 ? x0 : end;
-      ctx.beginPath();
-      for (const [dx, dy] of [[15, 0], [13, 7], [7, 13], [0, 15]]) {
-        ctx.moveTo(x, y + 2);
-        ctx.lineTo(x + side * dx, y + 2 + dy);
-      }
-      for (const r of [5, 10, 15]) {
-        ctx.moveTo(x + side * r, y + 2);
-        ctx.lineTo(x + side * Math.round(r * 0.7), y + 2 + Math.round(r * 0.7));
-        ctx.lineTo(x, y + 2 + r);
-      }
-      ctx.stroke();
-    }
-    if (wall.w > 90) {
-      const bat = prop('bat');
-      ctx.drawImage(bat.canvas, Math.round(wall.x + wall.w / 2 - bat.ax), y + 18 - bat.ay);
     }
   }
   ctx.restore();
 }
 
-/** Guirlandas nas molduras dos elevadores (sem cobrir a porta animada). */
+/** Guirlandas (Natal) ou balões (São João) nas molduras dos elevadores (sem cobrir a porta animada). */
 export function decorateElevator(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, x: number, y: number): void {
   if (theme === 'none') return;
-  const sprite = prop(theme === 'christmas' ? 'wreath' : 'bat');
+  const sprite = prop(LOOKS[theme].elevator);
   ctx.drawImage(sprite.canvas, Math.round(x - sprite.ax), Math.round(y - 19 - sprite.ay));
 }
 
 const glows = new Map<SeasonalTheme, HTMLCanvasElement>();
-function glowSprite(theme: SeasonalTheme): HTMLCanvasElement {
+function glowSprite(theme: Exclude<SeasonalTheme, 'none'>): HTMLCanvasElement {
   let canvas = glows.get(theme);
   if (!canvas) {
     canvas = document.createElement('canvas');
     canvas.width = canvas.height = 34;
     const ctx = canvas.getContext('2d')!;
     const glow = ctx.createRadialGradient(17, 17, 1, 17, 17, 17);
-    glow.addColorStop(0, theme === 'christmas' ? '#ffd58b' : '#d8a5ed');
+    glow.addColorStop(0, LOOKS[theme].glow);
     glow.addColorStop(1, 'rgba(255,220,180,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, 34, 34);
@@ -180,7 +190,7 @@ export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: Seasona
       ctx.globalAlpha = light * 0.3;
       ctx.drawImage(glowSprite(theme), Math.round(x - 17), wall.y - 8);
       ctx.globalAlpha = light * 0.85;
-      ctx.fillStyle = theme === 'christmas' ? '#ffe4a9' : '#ffd181';
+      ctx.fillStyle = LOOKS[theme].bulb;
       ctx.fillRect(Math.round(x), wall.y + 9, 2, 2);
     }
     ctx.restore();

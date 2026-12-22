@@ -2511,8 +2511,8 @@ export const FR: Readonly<Record<string, string>> = {
   // client/src/ui/settings.ts
   "Tema do escritório": "Thème du bureau",
   "Natal": "Noël",
-  "Halloween": "Halloween",
-  "Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.": "Automatique : Halloween en octobre et Noël du 1er novembre au 26 décembre ; le reste de l'année, l'apparence d'origine. Aucun : toujours l'original.",
+  "São João": "Saint-Jean",
+  "Automático: São João em junho e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.": "Automatique : Saint-Jean en juin et Noël du 1er novembre au 26 décembre ; le reste de l'année, l'apparence d'origine. Aucun : toujours l'original.",
   "Os textos das atividades vêm do servidor: seguem HABBLAUD_LANG ou o idioma do sistema onde o Habblaud roda (o inglês, só com HABBLAUD_LANG=en).": "Les textes d'activité viennent du serveur : ils suivent HABBLAUD_LANG ou la langue du système où tourne Habblaud (l'anglais, seulement avec HABBLAUD_LANG=en).",
   "Aparência": "Apparence",
 
@@ -3284,7 +3284,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Habblaud World: sem conexão com o servidor do mundo; tentando de novo.": "Habblaud World : pas de connexion au serveur du monde ; nouvelle tentative.",
   "Habblaud World: o prédio passou dos limites do mundo; {0} andar(es) e {1} agente(s) ficaram de fora.": "Habblaud World : l'immeuble dépasse les limites du monde ; {0} étage(s) et {1} agent(s) ont été laissés de côté.",
   "Não foi possível gravar {0} ({1}).": "Impossible d'écrire {0} ({1}).",
-  "esperado {theme: \"auto\", \"none\", \"halloween\" ou \"christmas\"}": "attendu {theme : \"auto\", \"none\", \"halloween\" ou \"christmas\"}",
+  "esperado {theme: \"auto\", \"none\", \"christmas\" ou \"saojoao\"}": "attendu {theme : \"auto\", \"none\", \"christmas\" ou \"saojoao\"}",
   "Habblaud World: o servidor do mundo não confirmou a pausa ou a retomada do prédio ({0}).": "Habblaud World : le serveur du monde n'a pas confirmé la pause ou la reprise de l'immeuble ({0}).",
 
   // client/src/ui/world/ (Fase 2: cartão "Seu prédio", "Ver o que foi enviado", tema e chip do topo)
@@ -3695,7 +3695,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Ambiente": "Ambiance",
   "Padrão": "Par défaut",
   "Lisboa": "Lisbonne",
-  "Lisboa: salas, móveis e área externa nas cores da cidade. Vale só neste navegador, e os temas de Natal e Halloween continuam por cima.\nAo mudar o ambiente, a página será recarregada.": "Lisbonne : salles, meubles et extérieur aux couleurs de la ville. Ne vaut que dans ce navigateur, et les thèmes Noël et Halloween s'ajoutent par-dessus.\nChanger d'ambiance recharge la page.",
+  "Lisboa: salas, móveis e área externa nas cores da cidade. Vale só neste navegador, e os temas de Natal e São João continuam por cima.\nAo mudar o ambiente, a página será recarregada.": "Lisbonne : salles, meubles et extérieur aux couleurs de la ville. Ne vaut que dans ce navigateur, et les thèmes Noël et Saint-Jean s'ajoutent par-dessus.\nChanger d'ambiance recharge la page.",
   "Layout do escritório": "Agencement du bureau",
   "Completo": "Complet",
   "Compacto": "Compact",
