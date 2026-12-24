@@ -36,6 +36,16 @@ describe('fundadores da ZNTECH', () => {
     expect(founderByName('Victor')?.parts.hairStyle).toBe('buzz');
     expect(founderByName('Marcus')?.parts).toMatchObject({ hair: '#8f929b', hairStyle: 'short' });
     expect(founderByName('Kasem')?.beard).toBe('#c0392b');
+    const joao = draw('João');
+    expect(founderByName('João')?.parts).toMatchObject({ hairStyle: 'side_part', top: '#7ed4d0' });
+    expect(founderByName('João')?.braces).toBe(true);
+    expect(founderByName('João')?.badge).toBeUndefined();
+    let silver = 0;
+    for (let i = 0; i < joao.data.length; i += 4) {
+      const [r, g, b, a] = [joao.data[i], joao.data[i + 1], joao.data[i + 2], joao.data[i + 3]];
+      if (a > 200 && r > 200 && g > 200 && b > 210) silver++;
+    }
+    expect(silver).toBeGreaterThan(2);
   });
 
   it('não troca quem já foi escolhido no editor', () => {

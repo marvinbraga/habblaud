@@ -33,7 +33,7 @@ export function appearanceKey(a: Appearance): string {
   return [
     a.skin, a.hair, a.hairStyle, a.eyes, a.top, a.topAccent, a.topStyle, a.bottom, a.shoes, a.accessory,
     a.accessoryColor, a.lanyard ?? '-', a.look, a.facialHair ?? '-', a.bottomStyle ?? '-',
-    a.buildHeight ?? '-', a.buildWeight ?? '-', a.beard ?? '-', a.badge ?? '-',
+    a.buildHeight ?? '-', a.buildWeight ?? '-', a.beard ?? '-', a.badge ?? '-', a.braces ? '1' : '-',
   ].join('|');
 }
 

@@ -13,6 +13,10 @@ export interface Founder {
   buildWeight: BuildWeight;
   /** Cor da barba quando ela não é a do cabelo. */
   beard?: string;
+  /** Aparelho nos dentes. */
+  braces?: boolean;
+  /** Ausente = sem marca no peito. */
+  badge?: 'zntech';
 }
 
 const NAVY = '#1a365d';
@@ -40,18 +44,35 @@ function founder(
   parts: AppearanceParts,
   buildHeight: BuildHeight,
   buildWeight: BuildWeight,
-  beard?: string,
+  options?: { beard?: string; braces?: boolean; badge?: boolean },
 ): Founder {
-  return { name, look: 'm', parts: { ...SHIRT, ...parts }, buildHeight, buildWeight, ...(beard ? { beard } : {}) };
+  const marked = options?.badge !== false;
+  return {
+    name,
+    look: 'm',
+    parts: { ...SHIRT, ...parts },
+    buildHeight,
+    buildWeight,
+    ...(options?.beard ? { beard: options.beard } : {}),
+    ...(options?.braces ? { braces: true } : {}),
+    ...(marked ? { badge: 'zntech' as const } : {}),
+  };
 }
 
 /** Ordem em que os agentes sem nome próprio recebem um fundador. */
 export const FOUNDERS: readonly Founder[] = [
   founder('Emerson', { skin: WHITE, hair: BLACK, hairStyle: 'short', facialHair: 'none' }, 'tall', 'mid'),
-  founder('Kasem', { skin: WHITE, hair: BLACK, hairStyle: 'short', facialHair: 'beard' }, 'short', 'heavy', RED),
+  founder('Kasem', { skin: WHITE, hair: BLACK, hairStyle: 'short', facialHair: 'beard' }, 'short', 'heavy', { beard: RED }),
   founder('Marcelo', { skin: MORENO, hair: BLACK, hairStyle: 'short', facialHair: 'beard' }, 'tall', 'mid'),
   founder('Marcus', { skin: WHITE, hair: GRAY, hairStyle: 'short', facialHair: 'none' }, 'mid', 'heavy'),
   founder('Victor', { skin: WHITE, hair: BROWN, hairStyle: 'buzz', facialHair: 'stubble' }, 'tall', 'mid'),
+  founder(
+    'João',
+    { skin: '#f6cfb0', hair: '#3f2c22', hairStyle: 'side_part', facialHair: 'none', top: '#7ed4d0', topAccent: '#d7f4f1', eyes: '#2b2236' },
+    'short',
+    'mid',
+    { braces: true, badge: false },
+  ),
 ];
 
 export const ZNTECH_MARK = GOLD;
@@ -82,6 +103,7 @@ export function dressFounder<T extends object>(name: string | undefined, appeara
     buildHeight: f.buildHeight,
     buildWeight: f.buildWeight,
     beard: f.beard,
-    badge: 'zntech' as const,
+    braces: f.braces,
+    badge: f.badge,
   };
 }

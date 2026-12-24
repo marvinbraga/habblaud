@@ -101,6 +101,8 @@ export interface Appearance {
   beard?: string;
   /** Marca no peito. `zntech` = Z dourado da ZNTECH. */
   badge?: 'zntech';
+  /** Aparelho nos dentes. */
+  braces?: boolean;
 }
 
 export interface Rect {

@@ -70,15 +70,15 @@ describe('sala de quem lançou (launchedBy)', () => {
 });
 
 describe('fundadores da ZNTECH', () => {
-  it('os primeiros agentes principais recebem os cinco fundadores, em ordem', () => {
+  it('os primeiros agentes principais recebem os fundadores, em ordem', () => {
     const { office } = makeOffice();
-    for (let i = 2; i <= 6; i++) {
+    for (let i = 2; i <= 7; i++) {
       office.addMain({ id: `acc:${i}`, account: 'acc', sessionId: `s${i}`, cwd: `/p/${i}`, role: 'x', startedAt: 1_000_000, status: 'working' });
     }
-    expect(['acc:1', 'acc:2', 'acc:3', 'acc:4', 'acc:5'].map((id) => office.get(id)!.name)).toEqual([
-      'Emerson', 'Kasem', 'Marcelo', 'Marcus', 'Victor',
+    expect(['acc:1', 'acc:2', 'acc:3', 'acc:4', 'acc:5', 'acc:6'].map((id) => office.get(id)!.name)).toEqual([
+      'Emerson', 'Kasem', 'Marcelo', 'Marcus', 'Victor', 'João',
     ]);
-    expect(office.get('acc:6')!.name).not.toBe('Emerson');
+    expect(office.get('acc:7')!.name).not.toBe('Emerson');
   });
 });
 

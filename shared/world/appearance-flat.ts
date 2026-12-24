@@ -54,6 +54,8 @@ export interface SeedAppearance {
   beard?: string;
   /** Marca no peito. `zntech` = Z dourado da ZNTECH. */
   badge?: 'zntech';
+  /** Aparelho nos dentes. */
+  braces?: boolean;
 }
 
 export const SKINS = ['#ffe2cc', '#f6cfb0', '#eab894', '#d69f78', '#bd8560', '#9a6444', '#7a4a31', '#5a3623'] as const;

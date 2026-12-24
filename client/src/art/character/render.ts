@@ -682,6 +682,19 @@ function drawHead(dc: Dc): void {
       dc.b.set(ox + 2, oy + 10, tongue);
     }
   }
+  if (dc.a.braces && r.view !== 'up') {
+    // Aparelho: fio e brackets por cima do sorriso.
+    const metal = '#e7edf4';
+    const wire = '#6e7886';
+    if (r.view === 'down') {
+      dc.b.set(ox + 6, oy + 9, metal);
+      dc.b.set(ox + 7, oy + 9, metal);
+      for (const cx of [5, 6, 7, 8]) dc.b.set(ox + cx, oy + 10, cx === 5 || cx === 8 ? wire : metal);
+    } else {
+      dc.b.set(ox + 1, oy + 9, metal);
+      dc.b.set(ox + 2, oy + 9, wire);
+    }
+  }
   // Brilho na testa (luz de cima/esquerda).
   if (r.view !== 'up') dc.b.set(HX + 3 + r.lean, HY + 7 + dy, p.skin.lt);
 }
